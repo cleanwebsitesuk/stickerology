@@ -1,7 +1,8 @@
-export const EBAY_SHOP_URL = "https://www.ebay.co.uk/str/stickerologyuk";
-export const EBAY_MESSAGE_URL =
-  "https://www.ebay.co.uk/cnt/intermediatedFAQ?requested=dadmiral";
+// Proof of customer satisfaction only. The site does not send people here to buy.
+export const EBAY_FEEDBACK_URL =
+  "https://www.ebay.co.uk/str/stickerologyuk?_tab=feedback";
 
-// Fill these in to show them in the contact section. Leave empty to hide.
-export const EMAIL: string = "";
+// REQUIRED BEFORE PUBLISHING: add at least one. Each one shows once filled in.
 export const PHONE: string = "";
+export const WHATSAPP: string = ""; // International format, digits only: 447700900123
+export const EMAIL: string = "";

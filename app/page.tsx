@@ -1,84 +1,77 @@
 import Image from "next/image";
-import {
-  EBAY_MESSAGE_URL,
-  EBAY_SHOP_URL,
-  EMAIL,
-  PHONE,
-} from "@/lib/site";
+import SignCarousel, { type SignGroup } from "@/components/sign-carousel";
+import { EBAY_FEEDBACK_URL, EMAIL, PHONE, WHATSAPP } from "@/lib/site";
 
-type Sign = { file: string; alt: string };
-
-const HERO_SIGNS: Sign[] = [
-  { file: "servedwait", alt: "Please wait here to be served" },
-  { file: "stairs", alt: "Caution, steep stairs" },
-  { file: "pedestrians", alt: "Pedestrians must use this route" },
-  { file: "mph20", alt: "20 mph speed limit" },
-  { file: "bicycle", alt: "Bicycle parking" },
-  { file: "ice", alt: "Caution, ice on path" },
-  { file: "seatbelts", alt: "Seatbelts must be worn" },
-];
-
-const RANGE: { title: string; text: string; signs: Sign[] }[] = [
+const RANGE: SignGroup[] = [
   {
-    title: "Site and workplace safety",
-    text: "Protective equipment, work in progress, fire equipment, first aid and emergency assembly points.",
+    label: "Property",
     signs: [
-      { file: "workprogress", alt: "Caution, work in progress" },
-      { file: "respirators", alt: "Respirators must be worn in this area" },
-      { file: "scaffold", alt: "Keep off scaffolding" },
-      { file: "firstaid", alt: "First aid box" },
+      { file: "cctv", alt: "Entry implies consent to CCTV recording" },
+      { file: "dogs", alt: "Caution, dogs" },
+      { file: "windowalarm", alt: "Warning, this window is alarmed" },
+      { file: "fence", alt: "Do not climb the fence" },
+      { file: "stairs", alt: "Caution, steep stairs" },
+      { file: "ice", alt: "Caution, ice on path" },
+      { file: "hedgehogs", alt: "Caution, hedgehogs crossing" },
+    ],
+  },
+  {
+    label: "Parking",
+    signs: [
+      { file: "children", alt: "Slow down, children and pets at play" },
+      { file: "turning", alt: "Private road, no turning beyond this point" },
+      { file: "ev", alt: "Reserved for electric vehicles" },
+      { file: "mph5", alt: "5 mph site speed limit" },
+      { file: "mph20", alt: "20 mph speed limit" },
+      { file: "evpoint", alt: "EV charging point" },
+      { file: "bicycle", alt: "Bicycle parking" },
+      { file: "hgv", alt: "No access for HGVs" },
+    ],
+  },
+  {
+    label: "Shops and offices",
+    signs: [
+      { file: "servedwait", alt: "Please wait here to be served" },
+      { file: "staffonly", alt: "Stop, staff only" },
+      { file: "reception", alt: "Visitors must report to reception" },
+      { file: "unaccompanied", alt: "No unaccompanied visitors" },
       { file: "extinguisher", alt: "Fire extinguisher" },
+      { file: "firstaid", alt: "First aid box" },
       { file: "assembly", alt: "Emergency assembly point" },
     ],
   },
   {
-    title: "Kitchens and food hygiene",
-    text: "Hand washing, food preparation and storage areas, and allergen notices.",
+    label: "Kitchens",
     signs: [
       { file: "washhands", alt: "Wash your hands before commencing work" },
+      { file: "nuts", alt: "Allergy alert, nuts in this area" },
+      { file: "glutenfree", alt: "Gluten-free fryer" },
       { file: "rawmeat", alt: "Raw meat only" },
       { file: "cooked", alt: "Cooked meat only" },
       { file: "vegetables", alt: "Vegetables only" },
-      { file: "nuts", alt: "Allergy alert, nuts in this area" },
-      { file: "glutenfree", alt: "Gluten-free fryer" },
     ],
   },
   {
-    title: "Security and access",
-    text: "CCTV and alarm notices, visitor instructions and restricted areas.",
+    label: "Sites and farms",
     signs: [
-      { file: "cctv", alt: "Entry implies consent to CCTV recording" },
-      { file: "staffonly", alt: "Stop, staff only" },
-      { file: "reception", alt: "Visitors must report to reception" },
-      { file: "unaccompanied", alt: "No unaccompanied visitors" },
-      { file: "windowalarm", alt: "Warning, this window is alarmed" },
+      { file: "workprogress", alt: "Caution, work in progress" },
+      { file: "scaffold", alt: "Keep off scaffolding" },
+      { file: "respirators", alt: "Respirators must be worn in this area" },
+      { file: "seatbelts", alt: "Seatbelts must be worn" },
+      { file: "pedestrians", alt: "Pedestrians must use this route" },
       { file: "patrol", alt: "Security guards on patrol" },
-    ],
-  },
-  {
-    title: "Parking and vehicles",
-    text: "Speed limits, electric vehicle bays, private roads and access restrictions.",
-    signs: [
-      { file: "mph5", alt: "5 mph site speed limit" },
-      { file: "ev", alt: "Reserved for electric vehicles" },
-      { file: "children", alt: "Slow down, children and pets at play" },
-      { file: "evpoint", alt: "EV charging point" },
-      { file: "hgv", alt: "No access for HGVs" },
-      { file: "turning", alt: "Private road, no turning beyond this point" },
-    ],
-  },
-  {
-    title: "Animals and property",
-    text: "Dogs, horses and livestock, footpaths, fences and gates.",
-    signs: [
-      { file: "dogs", alt: "Caution, dogs" },
       { file: "footpath", alt: "Public footpath ahead" },
       { file: "horses", alt: "Horses, pass slow and wide" },
       { file: "sheep", alt: "Warning, sheep and lambs" },
-      { file: "fence", alt: "Do not climb the fence" },
-      { file: "hedgehogs", alt: "Caution, hedgehogs crossing" },
     ],
   },
+];
+
+const RATINGS = [
+  ["43K", "items sold"],
+  ["98.3%", "positive feedback"],
+  ["4.9 / 5", "accurate description"],
+  ["4.9 / 5", "communication"],
 ];
 
 // Width and height in millimetres, largest first so smaller sizes draw on top.
@@ -94,34 +87,9 @@ const SIZES = [
 const WRAP = "mx-auto max-w-6xl px-5 sm:px-8";
 const H2 =
   "text-3xl font-extrabold leading-tight tracking-tight text-ink text-balance sm:text-4xl";
-const PRIMARY =
-  "inline-block rounded-md bg-mandatory px-6 pb-3 pt-3.5 text-lg font-bold text-white hover:bg-mandatory-dark";
-const SECONDARY =
-  "inline-block rounded-md border-2 border-ink px-6 pb-2.5 pt-3 text-lg font-bold text-ink hover:bg-ink hover:text-white";
-const ON_BLUE =
-  "inline-block rounded-md border-2 border-white px-6 pb-2.5 pt-3 text-lg font-bold";
-
-function SignImage({
-  sign,
-  sizes,
-  eager = false,
-}: {
-  sign: Sign;
-  sizes: string;
-  eager?: boolean;
-}) {
-  return (
-    <Image
-      src={`/signs/${sign.file}.webp`}
-      alt={sign.alt}
-      width={720}
-      height={979}
-      sizes={sizes}
-      loading={eager ? "eager" : "lazy"}
-      className="h-auto w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
-    />
-  );
-}
+const BUTTON =
+  "inline-block rounded-md px-6 pb-3 pt-3.5 text-lg font-bold";
+const ON_BLUE = `${BUTTON} bg-white text-mandatory hover:bg-panel`;
 
 function SizeChart() {
   return (
@@ -167,97 +135,59 @@ function SizeChart() {
 export default function Home() {
   return (
     <main>
-      <section className={`${WRAP} pb-10 pt-10 sm:pb-14 sm:pt-16`}>
-        <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-tight text-ink text-balance sm:text-6xl">
-          Safety signs and stickers for workplaces, kitchens, vehicles and
-          property
+      <section className={`${WRAP} pb-8 pt-8 sm:pb-12 sm:pt-14`}>
+        <h1 className="max-w-4xl text-[2.1rem] font-extrabold leading-[1.1] tracking-tight text-ink text-balance sm:text-6xl">
+          Signs and stickers for homes, businesses and vehicles
         </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl">
-          Supplied in a range of sizes, for standard surfaces or the inside of
-          glass. Custom signs and QR code stickers are made to order.
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed sm:mt-5 sm:text-xl">
+          More than 200 designs in a range of sizes, with custom signs and QR
+          code stickers made to order.
         </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <a href="#contact" className={PRIMARY}>
-            Contact us
-          </a>
-          <a href="#range" className={SECONDARY}>
-            View the range
-          </a>
-        </div>
+        <a
+          href="#contact"
+          className={`${BUTTON} mt-6 bg-mandatory text-white hover:bg-mandatory-dark`}
+        >
+          Contact us
+        </a>
       </section>
 
-      <div className="overflow-hidden bg-wall py-8 sm:py-12">
-        <ul className="flex justify-center gap-4 sm:gap-6">
-          {HERO_SIGNS.map((sign) => (
-            <li
-              key={sign.file}
-              className="w-[clamp(7.5rem,12.4vw,13rem)] shrink-0"
-            >
-              <SignImage sign={sign} sizes="(min-width: 970px) 13vw, 120px" eager />
-            </li>
-          ))}
-        </ul>
-      </div>
+      <section
+        id="range"
+        aria-label="Our range"
+        className="on-blue bg-wall py-6 sm:py-10"
+      >
+        <SignCarousel groups={RANGE} />
+      </section>
 
-      <section aria-label="Our record on eBay" className={`${WRAP} py-10 sm:py-12`}>
-        <dl className="grid gap-5 sm:grid-cols-3 sm:gap-8">
-          {[
-            ["43K", "items sold on eBay"],
-            ["98.3%", "positive feedback"],
-            ["2010", "eBay member since"],
-          ].map(([value, label]) => (
-            <div
-              key={label}
-              className="flex flex-row-reverse items-baseline justify-end gap-3 sm:flex-col-reverse sm:gap-0"
-            >
-              <dt className="text-lg">{label}</dt>
-              <dd className="w-28 text-3xl font-extrabold tracking-tight text-ink sm:w-auto sm:text-4xl">
+      <section className={`${WRAP} py-14 sm:py-20`}>
+        <h2 className={H2}>Customer satisfaction</h2>
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed">
+          We have been on eBay since 2010, under the shop name Dadmiral. These
+          are our ratings from buyers there. Scores out of 5 are averages for
+          the last 12 months.
+        </p>
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 border-t border-line pt-7 lg:grid-cols-4">
+          {RATINGS.map(([value, label]) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="text-lg leading-snug">{label}</dt>
+              <dd className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 {value}
               </dd>
             </div>
           ))}
         </dl>
+        <p className="mt-7">
+          <a
+            href={EBAY_FEEDBACK_URL}
+            className="font-semibold text-ink underline underline-offset-4"
+          >
+            Read our customer feedback on eBay
+          </a>
+        </p>
       </section>
 
-      <section id="range" className="bg-panel py-14 sm:py-20">
-        <div className={WRAP}>
-          <h2 className={H2}>Our range</h2>
-          <p className="mt-3 max-w-2xl text-lg leading-relaxed">
-            A selection from more than 200 designs. The full range is listed in{" "}
-            <a
-              href={EBAY_SHOP_URL}
-              className="font-semibold text-ink underline underline-offset-4"
-            >
-              our eBay shop, trading as Dadmiral
-            </a>
-            .
-          </p>
-
-          {RANGE.map((group) => (
-            <div key={group.title} className="mt-10 border-t border-ink/25 pt-6 sm:mt-14">
-              <div className="grid gap-x-8 gap-y-1 md:grid-cols-2">
-                <h3 className="text-2xl font-bold tracking-tight text-ink">
-                  {group.title}
-                </h3>
-                <p className="leading-relaxed md:pt-1">{group.text}</p>
-              </div>
-              <ul className="mt-6 grid grid-cols-3 gap-3 sm:gap-5 lg:grid-cols-6">
-                {group.signs.map((sign) => (
-                  <li key={sign.file}>
-                    <SignImage
-                      sign={sign}
-                      sizes="(min-width: 1152px) 165px, (min-width: 1024px) 15vw, 31vw"
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="sizes" className={`${WRAP} py-14 sm:py-20`}>
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+      <section id="sizes" className="bg-panel py-14 sm:py-20">
+        <div className={`${WRAP} grid items-center gap-10 md:grid-cols-2 md:gap-16`}>
           <div>
             <h2 className={H2}>Sizes and types</h2>
             <p className="mt-3 text-lg leading-relaxed">
@@ -289,7 +219,7 @@ export default function Home() {
       </section>
 
       <div className={WRAP}>
-        <div className="grid gap-14 border-t border-line py-14 sm:py-20 md:grid-cols-2 md:gap-16">
+        <div className="grid gap-14 py-14 sm:py-20 md:grid-cols-2 md:gap-16">
           <section id="custom">
             <h2 className={H2}>Custom signs</h2>
             <p className="mt-3 text-lg leading-relaxed">
@@ -347,22 +277,22 @@ export default function Home() {
                 Call {PHONE}
               </a>
             )}
-            {EMAIL && (
-              <a href={`mailto:${EMAIL}`} className={ON_BLUE}>
-                {EMAIL}
+            {WHATSAPP && (
+              <a href={`https://wa.me/${WHATSAPP}`} className={ON_BLUE}>
+                Message us on WhatsApp
               </a>
             )}
-            <a
-              href={EBAY_MESSAGE_URL}
-              className="inline-block rounded-md border-2 border-white bg-white px-6 pb-2.5 pt-3 text-lg font-bold text-mandatory hover:bg-panel"
-            >
-              Message us on eBay
-            </a>
-            <a href={EBAY_SHOP_URL} className={`${ON_BLUE} hover:bg-mandatory-dark`}>
-              Visit our eBay shop
-            </a>
+            {EMAIL && (
+              <a href={`mailto:${EMAIL}`} className={ON_BLUE}>
+                Email {EMAIL}
+              </a>
+            )}
+            {!PHONE && !WHATSAPP && !EMAIL && (
+              <p className="rounded-md border-2 border-dashed border-white px-5 pb-2.5 pt-3 text-lg font-bold">
+                Draft: phone, WhatsApp or email to be added here
+              </p>
+            )}
           </div>
-          <p className="mt-5">Our eBay shop trades as Dadmiral.</p>
         </div>
       </section>
     </main>

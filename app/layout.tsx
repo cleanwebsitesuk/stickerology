@@ -10,9 +10,9 @@ const overpass = Overpass({
   subsets: ["latin"],
 });
 
-const title = "Stickerology | Safety signs, custom signs and QR code stickers";
+const title = "Stickerology | Signs, custom signs and QR code stickers";
 const description =
-  "Safety signs and stickers for workplaces, kitchens, vehicles and property. Six sizes, for standard surfaces or the inside of glass. Custom signs made to order.";
+  "Signs and stickers for homes, businesses and vehicles. More than 200 designs in a range of sizes, with custom signs and QR code stickers made to order.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.stickerology.com"),
