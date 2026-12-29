@@ -124,7 +124,7 @@ export default function Showcase() {
         </h1>
         <div className="lg:pb-2">
           <p className="max-w-md text-lg font-medium leading-snug sm:text-xl">
-            More than 200 designs, or one made with your own wording.
+            We can make almost any design, with your own wording, symbols and logo.
           </p>
           <a
             href="#design"
@@ -135,7 +135,7 @@ export default function Showcase() {
         </div>
       </div>
 
-      <section aria-label="Our range" className="mt-6 sm:mt-9">
+      <section aria-label="Examples of our signs" className="mt-6 sm:mt-9">
         <div className="mx-auto flex max-w-[80rem] items-center justify-between gap-6 lg:px-8">
           <div
             ref={tabs}

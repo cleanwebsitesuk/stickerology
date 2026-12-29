@@ -45,9 +45,9 @@ export default function SizeGuide() {
       </div>
 
       <div>
-        <h2 className="display text-4xl text-ink sm:text-6xl">Six sizes</h2>
+        <h2 className="display text-4xl text-ink sm:text-6xl">Compare sizes</h2>
         <p className="mt-4 max-w-md text-lg leading-relaxed">
-          Most designs come in every size below. Select one to compare it with a
+          These are our usual sizes. Select one to compare it with a
           sheet of A4 paper.
         </p>
         <div

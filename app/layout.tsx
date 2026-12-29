@@ -11,7 +11,7 @@ const archivo = Archivo({
 
 const title = "Stickerology | Signs, custom signs and QR code stickers";
 const description =
-  "Signs and stickers for homes, businesses and vehicles. More than 200 designs in a range of sizes, with custom signs and QR code stickers made to order.";
+  "Signs and stickers for homes, businesses and vehicles. Almost any design, made with your own wording, symbols and logo, including QR code stickers.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.stickerology.com"),

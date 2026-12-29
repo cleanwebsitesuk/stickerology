@@ -152,7 +152,7 @@ export default function Studio() {
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <p className="max-w-xs leading-snug">
-              A preview only. We can add other symbols or your logo.
+              This is a simple preview. We can make almost any design, except photorealistic images.
             </p>
             <a
               href={messageLink(enquiry)}

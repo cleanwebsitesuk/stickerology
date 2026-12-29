@@ -64,7 +64,7 @@ export default function Home() {
         <div className={`${WRAP} pb-8 pt-16 sm:pt-24`}>
           <h2 className="display text-5xl sm:text-7xl">Contact us</h2>
           <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">
-            For a price, a custom sign or any question about the range, please
+            For a price, or to talk through a design, please
             get in touch.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
