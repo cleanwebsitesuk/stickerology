@@ -1,36 +1,64 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-overpass), Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-archivo), Arial, Helvetica, sans-serif;
 
-  --color-ink: #15181b;
-  --color-body: #3d4349;
-  --color-line: #cfd4d8;
-  --color-panel: #eceef0;
-  --color-wall: #5c5e60;
-  --color-mandatory: #0b5a9c;
-  --color-mandatory-dark: #08467a;
+  --color-ink: #0f2238;
+  --color-body: #45525f;
+  --color-line: #d3dae1;
+  --color-panel: #eef2f6;
+  --color-yellow: #ffcc00;
+  --color-blue: #0a5cab;
+  --color-green: #0a7a3c;
+  --color-red: #c21f30;
 }
 
-html {
-  scroll-padding-top: 1.5rem;
-}
-
-::selection {
-  background: #f2c500;
-  color: #15181b;
-}
-
-:focus-visible {
-  outline: 3px solid #15181b;
-  outline-offset: 3px;
-}
-
-.on-blue :focus-visible {
-  outline-color: #fff;
+.display {
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
 }
 
 p,
 figcaption {
   text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-blue);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.sign-shadow {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25))
+    drop-shadow(0 14px 18px rgb(0 0 0 / 0.22));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .stick {
+    animation: stick 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  }
+  @keyframes stick {
+    from {
+      opacity: 0;
+      transform: scale(1.18) rotate(-3deg);
+    }
+  }
 }

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Overpass } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
-import SiteHeader from "@/components/site-header";
-import SiteFooter from "@/components/site-footer";
 
-const overpass = Overpass({
-  variable: "--font-overpass",
+const archivo = Archivo({
+  variable: "--font-archivo",
+  axes: ["wdth"],
   subsets: ["latin"],
 });
 
@@ -34,11 +33,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-GB" className={overpass.variable}>
+    <html lang="en-GB" className={archivo.variable} data-scroll-behavior="smooth">
       <body className="bg-white font-sans text-body antialiased">
-        <SiteHeader />
         {children}
-        <SiteFooter />
       </body>
       <GoogleAnalytics gaId="G-S08F2GP94G" />
     </html>
