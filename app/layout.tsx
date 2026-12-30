@@ -9,10 +9,9 @@ const archivo = Archivo({
   subsets: ["latin"],
 });
 
-const title =
-  "Stickerology | Window stickers and signs for shops, taxis and more";
+const title = "Stickerology | Stickers and signs for shops, taxis and more";
 const description =
-  "Durable, weather-resistant window stickers and signs for shops, taxis, homes and businesses: door, safety, food and vehicle signs, QR codes, and custom designs with your own wording and logo in any size.";
+  "Durable, weather-resistant window and standard stickers for shops, taxis, homes and businesses: door, safety, food and vehicle signs, QR codes, and custom designs with your own wording and logo in any size.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.stickerology.com"),

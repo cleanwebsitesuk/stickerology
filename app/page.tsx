@@ -66,17 +66,25 @@ export default function Home() {
   return (
     <main>
       <Showcase />
-      <section id="windows" className={`${WRAP} pt-16 sm:pt-24`}>
-        <div className="grid items-end gap-x-16 gap-y-5 lg:grid-cols-2">
-          <h2 className="display text-4xl text-ink sm:text-6xl">
-            Fitted inside, seen from the street
-          </h2>
-          <p className="max-w-lg text-lg leading-relaxed">
-            Our window stickers go on the inside of the glass and face out, so
-            people can read them while they stay out of the rain and out of
-            reach. We also make regular stickers for doors, walls, counters and
-            vehicles.
-          </p>
+      <section id="types" className={`${WRAP} pt-16 sm:pt-24`}>
+        <h2 className="display text-4xl text-ink sm:text-6xl">
+          Window or standard stickers
+        </h2>
+        <div className="mt-6 grid gap-x-8 gap-y-5 text-lg leading-relaxed sm:mt-8 sm:grid-cols-2">
+          <div className="max-w-md">
+            <h3 className="text-xl font-bold text-ink">Window stickers</h3>
+            <p className="mt-1">
+              Go on the inside of the glass and face out, so people can read
+              them from the street.
+            </p>
+          </div>
+          <div className="max-w-md">
+            <h3 className="text-xl font-bold text-ink">Standard stickers</h3>
+            <p className="mt-1">
+              Go on the front of doors, walls, counters, vehicles and most other
+              smooth surfaces.
+            </p>
+          </div>
         </div>
         <div className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:gap-8">
           <Shopfront />

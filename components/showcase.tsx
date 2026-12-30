@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { RANGE } from "@/lib/range";
 
 const NAV = [
-  { href: "#windows", label: "Window stickers" },
+  { href: "#types", label: "Sticker types" },
   { href: "#qr-codes", label: "QR codes" },
   { href: "#sizes", label: "Sizes" },
 ];
@@ -123,7 +123,7 @@ export default function Showcase() {
 
       <div className="mx-auto grid max-w-[80rem] items-end gap-x-12 gap-y-4 px-5 pt-5 sm:pt-8 lg:grid-cols-[2.1fr_1fr] lg:px-8">
         <h1 className="display text-[clamp(2.5rem,6.4vw,5.25rem)] lg:text-[clamp(3rem,5.1vw,4.6rem)]">
-          Window&nbsp;stickers and signs for&nbsp;shops, taxis and&nbsp;more
+          Stickers and&nbsp;signs for&nbsp;shops, taxis and&nbsp;more
         </h1>
         <p className="max-w-md text-lg font-medium leading-snug sm:text-xl lg:pb-2">
           World-class, weather-resistant stickers that last outside.
