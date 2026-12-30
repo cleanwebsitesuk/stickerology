@@ -33,7 +33,7 @@ export default function SizeGuide() {
             A4 paper
           </div>
           <Image
-            src="/signs/children.webp"
+            src="/signs/servedwait.webp"
             alt={`Example sign at ${w} by ${h} millimetres, next to a sheet of A4 paper`}
             width={720}
             height={979}
@@ -47,8 +47,8 @@ export default function SizeGuide() {
       <div>
         <h2 className="display text-4xl text-ink sm:text-6xl">Compare sizes</h2>
         <p className="mt-4 max-w-md text-lg leading-relaxed">
-          These are our usual sizes. Select one to compare it with a
-          sheet of A4 paper.
+          Select one of our usual sizes to compare it with a sheet of A4 paper.
+          We make other sizes too, so tell us what you need.
         </p>
         <div
           role="group"
@@ -71,16 +71,6 @@ export default function SizeGuide() {
             </button>
           ))}
         </div>
-        <dl className="mt-8 max-w-md space-y-4 text-lg leading-relaxed">
-          <div>
-            <dt className="font-bold text-ink">Standard</dt>
-            <dd>Goes on the front of a wall, door or panel.</dd>
-          </div>
-          <div>
-            <dt className="font-bold text-ink">Inside glass</dt>
-            <dd>Goes on the inside of a window and is read from outside.</dd>
-          </div>
-        </dl>
       </div>
     </section>
   );

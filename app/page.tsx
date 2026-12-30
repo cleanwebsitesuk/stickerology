@@ -1,7 +1,8 @@
+import Shopfront from "@/components/shopfront";
 import Showcase from "@/components/showcase";
 import SizeGuide from "@/components/size-guide";
 import Studio from "@/components/studio";
-import { EBAY_FEEDBACK_URL, EMAIL, PHONE, WHATSAPP } from "@/lib/site";
+import { EBAY_FEEDBACK_URL, PHONE, whatsappLink } from "@/lib/site";
 
 const RATINGS = [
   ["43K", "items sold"],
@@ -17,6 +18,25 @@ export default function Home() {
   return (
     <main>
       <Showcase />
+      <section
+        id="windows"
+        className={`${WRAP} grid items-center gap-10 pt-16 sm:pt-24 lg:grid-cols-[1fr_1.25fr] lg:gap-16`}
+      >
+        <div>
+          <h2 className="display text-4xl text-ink sm:text-6xl">
+            Fitted inside, seen from the street
+          </h2>
+          <p className="mt-5 max-w-md text-lg leading-relaxed">
+            Our window stickers go on the inside of your glass and face out.
+            Customers can read them from the street, while the sticker stays out
+            of the rain and out of reach.
+          </p>
+          <p className="mt-4 max-w-md text-lg leading-relaxed">
+            We also make regular stickers for doors, walls and counters.
+          </p>
+        </div>
+        <Shopfront />
+      </section>
       <Studio />
       <SizeGuide />
 
@@ -64,30 +84,21 @@ export default function Home() {
         <div className={`${WRAP} pb-8 pt-16 sm:pt-24`}>
           <h2 className="display text-5xl sm:text-7xl">Contact us</h2>
           <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">
-            For a price, or to talk through a design, please
-            get in touch.
+            Call or message us for a price, or to talk through an idea for your
+            shop.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            {PHONE && (
-              <a href={`tel:${PHONE.replace(/\s/g, "")}`} className={CONTACT}>
-                Call {PHONE}
-              </a>
-            )}
-            {WHATSAPP && (
-              <a href={`https://wa.me/${WHATSAPP}`} className={CONTACT}>
-                Message us on WhatsApp
-              </a>
-            )}
-            {EMAIL && (
-              <a href={`mailto:${EMAIL}`} className={CONTACT}>
-                Email {EMAIL}
-              </a>
-            )}
-            {!PHONE && !WHATSAPP && !EMAIL && (
-              <p className="rounded-2xl border-2 border-dashed border-white px-5 py-3 text-lg font-bold">
-                Draft: phone, WhatsApp or email to be added here
-              </p>
-            )}
+            <a href={PHONE.href} className={CONTACT}>
+              Call {PHONE.label}
+            </a>
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener"
+              className={CONTACT}
+            >
+              Message us on WhatsApp
+            </a>
           </div>
           <p className="mt-16 border-t border-white/30 pt-5 font-semibold sm:mt-24">
             © {new Date().getFullYear()} Stickerology

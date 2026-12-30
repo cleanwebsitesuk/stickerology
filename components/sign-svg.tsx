@@ -1,16 +1,18 @@
 import qrcode from "qrcode-generator";
 
 export type SignType =
-  | "warning"
-  | "prohibited"
-  | "instruction"
-  | "information"
-  | "qr";
+  "hours" | "warning" | "prohibited" | "instruction" | "information" | "qr";
 
 // Without this, links containing accented letters produce unreadable codes.
 qrcode.stringToBytes = (text) => [...new TextEncoder().encode(text)];
 
-const PANEL: Record<SignType, { fill: string; text: string }> = {
+export const DAYS = ["Mon to Fri", "Saturday", "Sunday"];
+export const USUAL_HOURS = ["9am to 5:30pm", "10am to 4pm", "Closed"];
+
+const PANEL: Record<
+  Exclude<SignType, "hours">,
+  { fill: string; text: string }
+> = {
   warning: { fill: "#f5c800", text: "#111" },
   prohibited: { fill: "#c01f2e", text: "#fff" },
   instruction: { fill: "#1468a8", text: "#fff" },
@@ -80,7 +82,49 @@ function QrSymbol({ link }: { link: string }) {
   );
 }
 
-function SignSymbol({ type, link }: { type: SignType; link: string }) {
+function OpeningHours({ name, hours }: { name: string; hours: string[] }) {
+  const timeSize = Math.min(13, ...hours.map((h) => 92 / widthOf(h || " ")));
+  const nameSize = Math.min(27, WIDTH / widthOf(name || " "));
+  return (
+    <>
+      <rect width={200} height={272} rx={9} fill="#0f2238" />
+      <text x={100} y={58} textAnchor="middle" fontSize={nameSize}>
+        {name}
+      </text>
+      <path d="M16 80h168" stroke="#fff" strokeWidth={2} />
+      <text x={100} y={112} textAnchor="middle" fontSize={19}>
+        Opening hours
+      </text>
+      {DAYS.map((day, i) => {
+        const time = hours[i].trim();
+        const y = 152 + i * 36;
+        return (
+          <g key={day}>
+            <text x={16} y={y} fontSize={13}>
+              {day}
+            </text>
+            <text
+              x={184}
+              y={y}
+              textAnchor="end"
+              fontSize={timeSize}
+            >
+              {time}
+            </text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+function SignSymbol({
+  type,
+  link,
+}: {
+  type: Exclude<SignType, "hours">;
+  link: string;
+}) {
   switch (type) {
     case "warning":
       return (
@@ -124,21 +168,41 @@ function SignSymbol({ type, link }: { type: SignType; link: string }) {
   }
 }
 
+export type SignProps = {
+  type: SignType;
+  heading: string;
+  message?: string;
+  /** Where a QR code leads. */
+  link?: string;
+  /** Opening times, in the order of DAYS. */
+  hours?: string[];
+};
+
+const KIND: Partial<Record<SignType, string>> = {
+  hours: "Opening hours sticker",
+  qr: "QR code sticker",
+};
+
 export default function SignSvg({
   type,
   heading,
-  message,
+  message = "",
   link = "",
-  className,
-}: {
-  type: SignType;
-  heading: string;
-  message: string;
-  link?: string;
+  hours = USUAL_HOURS,
+  ...svgProps
+}: SignProps & {
   className?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
 }) {
-  const panel = PANEL[type];
-  const wording = [heading, message].filter(Boolean).join(". ");
+  const wording = [
+    heading,
+    ...(type === "hours" ? DAYS.map((d, i) => `${d} ${hours[i]}`) : [message]),
+  ]
+    .filter(Boolean)
+    .join(". ");
   const font = {
     textAnchor: "middle" as const,
     fontFamily: "Arial, Helvetica, sans-serif",
@@ -148,25 +212,46 @@ export default function SignSvg({
     <svg
       viewBox="0 0 200 272"
       role="img"
-      aria-label={`${type === "qr" ? "QR code sticker" : "Sign"}: ${wording || "no wording yet"}`}
-      className={className}
+      aria-label={`${KIND[type] ?? "Sign"}: ${wording || "no wording yet"}`}
+      {...svgProps}
     >
-      <rect width={200} height={272} rx={9} fill="#fff" />
-      <SignSymbol type={type} link={link} />
-      <rect x={10} y={170} width={180} height={88} rx={5} fill={panel.fill} />
-      {layout(heading, message).map((line, i) => (
-        <text
-          key={i}
-          {...font}
-          x={100}
-          y={line.y}
-          fontSize={line.size}
-          fill={panel.text}
-        >
-          {line.text}
-        </text>
-      ))}
-      <text {...font} x={100} y={267} fontSize={5.5} fill="#121416">
+      {type === "hours" ? (
+        <g fontFamily={font.fontFamily} fontWeight={700} fill="#fff">
+          <OpeningHours name={heading.trim()} hours={hours} />
+        </g>
+      ) : (
+        <>
+          <rect width={200} height={272} rx={9} fill="#fff" />
+          <SignSymbol type={type} link={link} />
+          <rect
+            x={10}
+            y={170}
+            width={180}
+            height={88}
+            rx={5}
+            fill={PANEL[type].fill}
+          />
+          {layout(heading, message).map((line, i) => (
+            <text
+              key={i}
+              {...font}
+              x={100}
+              y={line.y}
+              fontSize={line.size}
+              fill={PANEL[type].text}
+            >
+              {line.text}
+            </text>
+          ))}
+        </>
+      )}
+      <text
+        {...font}
+        x={100}
+        y={267}
+        fontSize={5.5}
+        fill={type === "hours" ? "#fff" : "#121416"}
+      >
         www.stickerology.com
       </text>
     </svg>

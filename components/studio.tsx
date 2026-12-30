@@ -1,34 +1,42 @@
 "use client";
 
 import { useState } from "react";
-import SignSvg, { type SignType } from "@/components/sign-svg";
-import { messageLink } from "@/lib/contact";
+import SignSvg, {
+  DAYS,
+  USUAL_HOURS,
+  type SignType,
+} from "@/components/sign-svg";
+import { whatsappLink } from "@/lib/site";
 
 type Draft = { heading: string; message: string; link: string };
 
 const TYPES: { id: SignType; label: string; colour: string }[] = [
+  { id: "hours", label: "Opening hours", colour: "bg-ink" },
+  { id: "qr", label: "QR code", colour: "bg-ink" },
   { id: "warning", label: "Warning", colour: "bg-yellow" },
   { id: "prohibited", label: "Not allowed", colour: "bg-red" },
   { id: "instruction", label: "Instruction", colour: "bg-blue" },
   { id: "information", label: "Information", colour: "bg-green" },
-  { id: "qr", label: "QR code", colour: "bg-ink" },
 ];
 
+const FITTINGS = ["Inside the window", "Door, wall or counter"];
+
 const START: Record<SignType, Draft> = {
-  warning: { heading: "Caution", message: "Low beam", link: "" },
+  hours: { heading: "Your shop name", message: "", link: "" },
+  warning: { heading: "Caution", message: "Mind the step", link: "" },
   prohibited: {
-    heading: "No parking",
-    message: "Access needed at all times",
+    heading: "Staff only",
+    message: "beyond this point",
     link: "",
   },
   instruction: {
-    heading: "Please ring the bell",
-    message: "and wait for assistance",
+    heading: "Please queue here",
+    message: "and wait to be served",
     link: "",
   },
   information: {
     heading: "Deliveries",
-    message: "Please leave parcels in the porch",
+    message: "Please use the side door",
     link: "",
   },
   qr: {
@@ -47,8 +55,19 @@ const QR_EXAMPLES = [
 const FIELD =
   "mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-lg font-normal text-ink outline-none focus:border-ink";
 
+const PILL =
+  "flex cursor-pointer items-center gap-2.5 rounded-full border-2 px-4 py-2 font-bold text-ink transition-colors";
+const PILL_ON = "border-ink bg-panel";
+const PILL_OFF = "border-line hover:border-ink";
+
+// Glass with a reflection, inside a white window frame.
+const GLASS =
+  "border-[10px] border-white bg-[linear-gradient(115deg,#c6dbeb_0_30%,#e4eff7_30%_44%,#cfe1ef_44%_50%,#e4eff7_50%_54%,#d3e3f0_54%)] shadow-[0_0_0_2px_var(--color-line)]";
+
 export default function Studio() {
-  const [type, setType] = useState<SignType>("warning");
+  const [type, setType] = useState<SignType>("hours");
+  const [fitting, setFitting] = useState(FITTINGS[0]);
+  const [hours, setHours] = useState(USUAL_HOURS);
   const [drafts, setDrafts] = useState(START);
   const draft = drafts[type];
   const current = TYPES.find((t) => t.id === type)!;
@@ -58,10 +77,13 @@ export default function Studio() {
   }
 
   const enquiry = [
-    "Hello, I would like a sign made.",
+    "Hello, I would like a sticker made.",
     `Type: ${current.label}`,
-    `Heading: ${draft.heading}`,
-    `Message: ${draft.message}`,
+    `Where: ${fitting}`,
+    `${type === "hours" ? "Shop name" : "Heading"}: ${draft.heading}`,
+    ...(type === "hours"
+      ? DAYS.map((day, i) => `${day}: ${hours[i]}`)
+      : [`Message: ${draft.message}`]),
     type === "qr" ? `Link: ${draft.link}` : "",
   ]
     .filter(Boolean)
@@ -75,15 +97,15 @@ export default function Studio() {
       >
         <div>
           <h2 className="display text-4xl text-ink sm:text-6xl">
-            Design your own sign
+            Design your own
           </h2>
           <p className="mt-4 max-w-md text-lg leading-relaxed">
-            Choose a type and enter your wording to see how it will look.
+            Choose a type, add your wording and send it to us for a price.
           </p>
 
           <div
             role="group"
-            aria-label="Type of sign"
+            aria-label="Type of sticker"
             className="mt-7 flex flex-wrap gap-2"
           >
             {TYPES.map((t) => (
@@ -92,11 +114,7 @@ export default function Studio() {
                 type="button"
                 aria-pressed={type === t.id}
                 onClick={() => setType(t.id)}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-full border-2 px-4 py-2 font-bold text-ink transition-colors ${
-                  type === t.id
-                    ? "border-ink bg-panel"
-                    : "border-line hover:border-ink"
-                }`}
+                className={`${PILL} ${type === t.id ? PILL_ON : PILL_OFF}`}
               >
                 <span className={`h-4 w-4 rounded-full ${t.colour}`} />
                 {t.label}
@@ -118,7 +136,7 @@ export default function Studio() {
               </label>
             )}
             <label className="block font-bold text-ink">
-              Heading
+              {type === "hours" ? "Shop name" : "Heading"}
               <input
                 type="text"
                 maxLength={30}
@@ -127,38 +145,84 @@ export default function Studio() {
                 className={FIELD}
               />
             </label>
-            <label className="block font-bold text-ink">
-              Message
-              <input
-                type="text"
-                maxLength={70}
-                value={draft.message}
-                onChange={(e) => edit("message", e.target.value)}
-                className={FIELD}
-              />
-            </label>
+            {type === "hours" ? (
+              <div className="grid gap-5 sm:grid-cols-3 sm:gap-3">
+                {DAYS.map((day, i) => (
+                  <label key={day} className="block font-bold text-ink">
+                    {day}
+                    <input
+                      type="text"
+                      maxLength={18}
+                      value={hours[i]}
+                      onChange={(e) =>
+                        setHours(
+                          hours.map((h, j) => (j === i ? e.target.value : h)),
+                        )
+                      }
+                      className={FIELD}
+                    />
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <label className="block font-bold text-ink">
+                Message
+                <input
+                  type="text"
+                  maxLength={70}
+                  value={draft.message}
+                  onChange={(e) => edit("message", e.target.value)}
+                  className={FIELD}
+                />
+              </label>
+            )}
+            <div>
+              <p id="fitting" className="font-bold text-ink">
+                Where will it go?
+              </p>
+              <div
+                role="group"
+                aria-labelledby="fitting"
+                className="mt-2 flex flex-wrap gap-2"
+              >
+                {FITTINGS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={fitting === f}
+                    onClick={() => setFitting(f)}
+                    className={`${PILL} ${fitting === f ? PILL_ON : PILL_OFF}`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
         <div>
           <div
-            className="flex items-center justify-center rounded-3xl bg-panel px-6 py-10 sm:py-14"
+            className={`flex items-center justify-center rounded-3xl px-6 py-10 sm:py-14 ${fitting === FITTINGS[0] ? GLASS : "bg-panel"}`}
           >
             <SignSvg
               type={type}
               {...draft}
+              hours={hours}
               className="sign-shadow w-full max-w-[19rem]"
             />
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <p className="max-w-xs leading-snug">
-              This is a simple preview. We can make almost any design, except photorealistic images.
+              We can add your logo, colours and symbols.
             </p>
             <a
-              href={messageLink(enquiry)}
+              href={whatsappLink(enquiry)}
+              target="_blank"
+              rel="noopener"
               className="rounded-full bg-ink px-7 py-3.5 text-lg font-bold text-white transition-colors hover:bg-blue"
             >
-              Enquire about this sign
+              Send on WhatsApp
             </a>
           </div>
         </div>
@@ -169,9 +233,8 @@ export default function Studio() {
           <div>
             <h2 className="display text-4xl sm:text-6xl">QR code stickers</h2>
             <p className="mt-4 max-w-md text-lg leading-relaxed">
-              Customers scan the sticker to open your website, menu, booking
-              page or reviews. Each one is printed with your link and your
-              wording.
+              Put one in your window so people can open your menu, booking page
+              or reviews from the street, even when you are closed.
             </p>
             <a
               href="#design"

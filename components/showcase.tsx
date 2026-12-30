@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { RANGE } from "@/lib/range";
 
 const NAV = [
-  { href: "#design", label: "Design a sign" },
+  { href: "#windows", label: "Window stickers" },
+  { href: "#design", label: "Design your own" },
   { href: "#qr-codes", label: "QR codes" },
   { href: "#sizes", label: "Sizes" },
 ];
@@ -16,6 +17,9 @@ const SLIDES = RANGE.flatMap((group, groupIndex) =>
 
 // Lines the track up with the page content, while signs run off the right edge.
 const GUTTER = "max(1.25rem, calc(50% - 38rem))";
+
+const SIGN =
+  "sign-shadow h-auto w-full transition-transform duration-300 motion-safe:hover:-translate-y-1.5 motion-safe:hover:-rotate-1";
 
 function Arrow({ flip = false }: { flip?: boolean }) {
   return (
@@ -99,7 +103,10 @@ export default function Showcase() {
         <span className="display py-2 text-[1.6rem] sm:text-3xl">
           Stickerology
         </span>
-        <nav aria-label="Main" className="flex items-center gap-8 font-semibold">
+        <nav
+          aria-label="Main"
+          className="flex items-center gap-8 font-semibold"
+        >
           {NAV.map((item) => (
             <a
               key={item.href}
@@ -120,17 +127,18 @@ export default function Showcase() {
 
       <div className="mx-auto grid max-w-[80rem] items-end gap-x-12 gap-y-4 px-5 pt-5 sm:pt-8 lg:grid-cols-[1.7fr_1fr] lg:px-8">
         <h1 className="display text-[clamp(2.5rem,6.4vw,5.25rem)]">
-          Signs for homes, businesses and vehicles
+          Window&nbsp;stickers and signs for&nbsp;shops
         </h1>
         <div className="lg:pb-2">
           <p className="max-w-md text-lg font-medium leading-snug sm:text-xl">
-            We can make almost any design, with your own wording, symbols and logo.
+            Choose a ready-made design, or have one made with your own wording
+            and logo.
           </p>
           <a
             href="#design"
             className="mt-5 hidden rounded-full bg-blue px-7 py-3.5 text-lg font-bold text-white transition-colors hover:bg-ink lg:inline-block"
           >
-            Design your own sign
+            Design your own
           </a>
         </div>
       </div>
@@ -201,7 +209,7 @@ export default function Showcase() {
                 sizes="272px"
                 loading={i < 6 ? "eager" : "lazy"}
                 draggable={false}
-                className="sign-shadow h-auto w-full transition-transform duration-300 motion-safe:hover:-translate-y-1.5 motion-safe:hover:-rotate-1"
+                className={SIGN}
               />
             </li>
           ))}

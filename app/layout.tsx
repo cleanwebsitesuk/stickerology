@@ -9,9 +9,9 @@ const archivo = Archivo({
   subsets: ["latin"],
 });
 
-const title = "Stickerology | Signs, custom signs and QR code stickers";
+const title = "Stickerology | Window stickers and signs for shops";
 const description =
-  "Signs and stickers for homes, businesses and vehicles. Almost any design, made with your own wording, symbols and logo, including QR code stickers.";
+  "Window stickers and signs for shops: door, safety, food and parking signs, QR codes, and custom designs with your own wording and logo in any size.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.stickerology.com"),
@@ -33,7 +33,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-GB" className={archivo.variable} data-scroll-behavior="smooth">
+    <html
+      lang="en-GB"
+      className={archivo.variable}
+      data-scroll-behavior="smooth"
+    >
       <body className="bg-white font-sans text-body antialiased">
         {children}
       </body>
