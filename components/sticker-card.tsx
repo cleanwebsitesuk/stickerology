@@ -43,47 +43,100 @@ const GLYPHS = {
 
 export type Glyph = keyof typeof GLYPHS;
 
-/** A sticker laid out like our printed signs: symbol above, wording below. */
+export type Shape = "portrait" | "wide" | "strip" | "round";
+
+const LETTERING = "text-balance font-[Arial,Helvetica,sans-serif] font-bold";
+
+function Symbol({ glyph, plain }: { glyph: Glyph; plain?: boolean }) {
+  return (
+    <svg viewBox={plain ? "9 9 30 30" : "0 0 48 48"} aria-hidden="true">
+      {!plain && <circle cx={24} cy={24} r={24} fill="currentColor" />}
+      <g
+        transform="translate(9.6 9.6) scale(1.2)"
+        fill="none"
+        stroke="#fff"
+        strokeWidth={0}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {GLYPHS[glyph]}
+      </g>
+    </svg>
+  );
+}
+
+/** A sticker in the style of our printed signs, in one of several shapes. */
 export default function StickerCard({
+  shape,
   glyph,
   colour,
   foot,
   children,
   className = "",
 }: {
+  shape: Shape;
   glyph: Glyph;
-  /** Text and background classes for the sign colour, e.g. "text-blue bg-blue". */
+  /** Text and background classes for the sign colour. */
   colour: { text: string; bg: string };
   foot: string;
   children: ReactNode;
   className?: string;
 }) {
+  if (shape === "round")
+    return (
+      <div className={`sign-shadow ${className}`}>
+        <div className="aspect-square rounded-full bg-white p-2 sm:p-2.5">
+          <div
+            className={`flex h-full flex-col items-center justify-center rounded-full px-[11%] text-center leading-tight text-white ${LETTERING} ${colour.bg}`}
+          >
+            <div className={`mb-2 w-[24%] ${colour.text}`}>
+              <Symbol glyph={glyph} plain />
+            </div>
+            {children}
+            <p className="mt-2 text-xs">{foot}</p>
+          </div>
+        </div>
+      </div>
+    );
+
+  if (shape === "strip")
+    return (
+      <div className={`sign-shadow ${className}`}>
+        <div className="peel rounded-2xl bg-white p-2">
+          <div
+            className={`flex items-center gap-4 rounded-[0.6rem] border-[5px] border-current px-4 py-4 sm:gap-6 sm:px-6 sm:py-5 ${colour.text}`}
+          >
+            <div className="w-14 shrink-0 sm:w-20">
+              <Symbol glyph={glyph} />
+            </div>
+            <div className={`leading-tight ${LETTERING}`}>
+              {children}
+              <p className="mt-1.5 text-xs">{foot}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+
+  const wide = shape === "wide";
   return (
     <div className={`sign-shadow ${className}`}>
-      <div className="peel flex h-full flex-col rounded-2xl bg-white p-2.5 sm:p-3">
-        <svg
-          viewBox="0 0 48 48"
-          aria-hidden="true"
-          className={`mx-auto my-3 w-[52%] ${colour.text}`}
-        >
-          <circle cx={24} cy={24} r={24} fill="currentColor" />
-          <g
-            transform="translate(9.6 9.6) scale(1.2)"
-            fill="none"
-            stroke="#fff"
-            strokeWidth={0}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {GLYPHS[glyph]}
-          </g>
-        </svg>
+      <div className="peel rounded-2xl bg-white p-2.5 sm:p-3">
         <div
-          className={`flex grow items-center justify-center rounded-lg px-3 py-4 text-balance text-center font-[Arial,Helvetica,sans-serif] font-bold leading-tight text-white ${colour.bg}`}
+          className={`flex items-center ${wide ? "gap-3 sm:gap-4" : "flex-col"}`}
         >
-          {children}
+          <div
+            className={`shrink-0 ${colour.text} ${wide ? "w-[27%] pl-1" : "my-3 w-[52%]"}`}
+          >
+            <Symbol glyph={glyph} />
+          </div>
+          <div
+            className={`flex w-full items-center justify-center self-stretch rounded-lg px-4 text-center leading-tight text-white ${LETTERING} ${colour.bg} ${wide ? "min-h-32 py-5 sm:min-h-40" : "py-4"}`}
+          >
+            {children}
+          </div>
         </div>
-        <p className="pt-2 text-center font-[Arial,Helvetica,sans-serif] text-xs font-bold text-ink">
+        <p className={`pt-2 text-center text-xs text-ink ${LETTERING}`}>
           {foot}
         </p>
       </div>

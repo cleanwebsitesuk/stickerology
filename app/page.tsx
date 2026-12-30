@@ -1,7 +1,7 @@
 import Shopfront from "@/components/shopfront";
 import Showcase from "@/components/showcase";
 import SizeGuide from "@/components/size-guide";
-import StickerCard, { type Glyph } from "@/components/sticker-card";
+import StickerCard, { type Glyph, type Shape } from "@/components/sticker-card";
 import Studio from "@/components/studio";
 import { EBAY_FEEDBACK_URL, PHONE, whatsappLink } from "@/lib/site";
 
@@ -13,33 +13,46 @@ const BLACK = { text: "text-[#111]", bg: "bg-[#111]" };
 // Real comments left by buyers on eBay, word for word.
 const REVIEWS: {
   text: string;
+  shape: Shape;
   glyph: Glyph;
   colour: typeof BLUE;
-  tilt: string;
+  /** Text size, then width and place: a swipe row on phones, a grid on desktop. */
+  size: string;
+  place: string;
 }[] = [
   {
     text: "Good quality stickers, fantastic quality products and a professional customer service",
+    shape: "wide",
     glyph: "thumb",
     colour: BLUE,
-    tilt: "-rotate-2",
+    size: "text-lg sm:text-2xl xl:text-3xl",
+    place: "w-[84vw] max-w-[30rem] -rotate-1 lg:w-auto lg:col-span-7",
   },
   {
     text: "Perfect - exactly as described. Does a great job.",
+    shape: "round",
     glyph: "tick",
     colour: GREEN,
-    tilt: "rotate-1 lg:translate-y-5",
-  },
-  {
-    text: "Excellent seller. Great communication. Custom order. Really pleased. Thank you",
-    glyph: "smile",
-    colour: BLACK,
-    tilt: "-rotate-1",
+    size: "text-lg lg:text-xl",
+    place:
+      "w-[17rem] rotate-3 lg:col-span-5 lg:w-[20rem] lg:justify-self-center",
   },
   {
     text: "Excellent seller as always. Happy return customer. Recommended. Thank you",
+    shape: "portrait",
     glyph: "heart",
     colour: RED,
-    tilt: "rotate-2 lg:translate-y-5",
+    size: "text-base lg:text-lg",
+    place:
+      "w-[13.5rem] rotate-2 lg:col-span-4 lg:w-[16rem] lg:justify-self-center",
+  },
+  {
+    text: "Excellent seller. Great communication. Custom order. Really pleased. Thank you",
+    shape: "strip",
+    glyph: "smile",
+    colour: BLACK,
+    size: "text-lg sm:text-2xl",
+    place: "w-[84vw] max-w-[30rem] -rotate-1 lg:w-auto lg:col-span-8",
   },
 ];
 
@@ -82,20 +95,14 @@ export default function Home() {
           >
             What our customers say
           </h2>
-          <ul className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-14 pt-10 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:px-8 lg:pt-14">
-            {REVIEWS.map(({ text, tilt, ...card }) => (
+          <ul className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 items-center gap-6 overflow-x-auto px-5 py-10 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:gap-y-8 lg:overflow-visible lg:px-8 lg:py-14">
+            {REVIEWS.map(({ text, size, place, ...card }) => (
               <li
                 key={text}
-                className="w-[70vw] max-w-[18rem] shrink-0 snap-start lg:w-auto lg:max-w-none"
+                className={`shrink-0 snap-start lg:max-w-none ${place}`}
               >
-                <StickerCard
-                  {...card}
-                  foot="Verified eBay buyer"
-                  className={`h-full ${tilt}`}
-                >
-                  <blockquote className="text-lg xl:text-xl">
-                    “{text}”
-                  </blockquote>
+                <StickerCard {...card} foot="Verified eBay buyer">
+                  <blockquote className={size}>“{text}”</blockquote>
                 </StickerCard>
               </li>
             ))}
@@ -123,15 +130,19 @@ export default function Home() {
                 your shop.
               </p>
             </div>
-            <div className="grid max-w-xl grid-cols-2 gap-4 sm:gap-8">
-              <a href={PHONE.href} className="block rounded-2xl">
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-4 lg:flex-col lg:gap-6 xl:flex-row xl:gap-4">
+              <a
+                href={PHONE.href}
+                className="block w-full max-w-md rounded-2xl sm:w-[62%] lg:w-full xl:w-[62%]"
+              >
                 <StickerCard
+                  shape="wide"
                   glyph="phone"
                   colour={BLUE}
                   foot="Tap to call"
-                  className="h-full -rotate-2"
+                  className="-rotate-2"
                 >
-                  <span className="text-lg sm:text-2xl">
+                  <span className="text-2xl">
                     Call us
                     <br />
                     <span className="whitespace-nowrap">{PHONE.label}</span>
@@ -142,17 +153,16 @@ export default function Home() {
                 href={whatsappLink()}
                 target="_blank"
                 rel="noopener"
-                className="block rounded-2xl"
+                className="block w-56 shrink-0 rounded-full"
               >
                 <StickerCard
+                  shape="round"
                   glyph="chat"
                   colour={GREEN}
                   foot="Tap to message"
-                  className="h-full rotate-2"
+                  className="rotate-3"
                 >
-                  <span className="text-lg sm:text-2xl">
-                    Message us on WhatsApp
-                  </span>
+                  <span className="text-xl">Message us on WhatsApp</span>
                 </StickerCard>
               </a>
             </div>

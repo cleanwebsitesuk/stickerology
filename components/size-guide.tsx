@@ -48,7 +48,7 @@ export default function SizeGuide() {
         <h2 className="display text-4xl text-ink sm:text-6xl">Compare sizes</h2>
         <p className="mt-4 max-w-md text-lg leading-relaxed">
           Select one of our usual sizes to compare it with a sheet of A4 paper.
-          We make other sizes too, so tell us what you need.
+          We make other sizes and shapes too, so tell us what you need.
         </p>
         <div
           role="group"
