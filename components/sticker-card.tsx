@@ -70,7 +70,6 @@ export default function StickerCard({
   shape,
   glyph,
   colour,
-  foot,
   children,
   className = "",
 }: {
@@ -78,8 +77,6 @@ export default function StickerCard({
   glyph: Glyph;
   /** Text and background classes for the sign colour. */
   colour: { text: string; bg: string };
-  /** Small print. Labels have none. */
-  foot?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -110,7 +107,6 @@ export default function StickerCard({
               <Symbol glyph={glyph} plain />
             </div>
             {children}
-            <p className="mt-2 text-xs">{foot}</p>
           </div>
         </div>
       </div>
@@ -126,10 +122,7 @@ export default function StickerCard({
             <div className="w-14 shrink-0 sm:w-20">
               <Symbol glyph={glyph} />
             </div>
-            <div className={`leading-tight ${LETTERING}`}>
-              {children}
-              <p className="mt-1.5 text-xs">{foot}</p>
-            </div>
+            <div className={`leading-tight ${LETTERING}`}>{children}</div>
           </div>
         </div>
       </div>
@@ -153,9 +146,6 @@ export default function StickerCard({
             {children}
           </div>
         </div>
-        <p className={`pt-2 text-center text-xs text-ink ${LETTERING}`}>
-          {foot}
-        </p>
       </div>
     </div>
   );

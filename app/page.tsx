@@ -104,7 +104,7 @@ export default function Home() {
                 key={text}
                 className={`shrink-0 snap-start lg:max-w-none ${place}`}
               >
-                <StickerCard {...card} foot="Verified eBay buyer">
+                <StickerCard {...card}>
                   <blockquote className={size}>“{text}”</blockquote>
                 </StickerCard>
               </li>
