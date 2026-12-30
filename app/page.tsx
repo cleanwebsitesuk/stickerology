@@ -1,3 +1,4 @@
+import Quality from "@/components/quality";
 import Shopfront from "@/components/shopfront";
 import Showcase from "@/components/showcase";
 import SizeGuide from "@/components/size-guide";
@@ -82,6 +83,7 @@ export default function Home() {
           <Taxi />
         </div>
       </section>
+      <Quality />
       <Studio />
       <SizeGuide />
 

@@ -126,8 +126,8 @@ export default function Showcase() {
           Window&nbsp;stickers and signs for&nbsp;shops, taxis and&nbsp;more
         </h1>
         <p className="max-w-md text-lg font-medium leading-snug sm:text-xl lg:pb-2">
-          Choose a ready-made design, or have one made with your own wording and
-          logo.
+          World-class, weather-resistant stickers that last outside. Choose a
+          ready-made design, or add your own wording and logo.
         </p>
       </div>
 
