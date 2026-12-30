@@ -1,89 +1,131 @@
-import SignSvg from "@/components/sign-svg";
+import QrSticker from "@/components/qr-sticker";
+
+// Every sticker is the same width and lines up on a shared top edge.
+const WIDTH = 132;
+const HEIGHT = WIDTH * 1.36;
+const TOP = 296;
+
+const STICKERS = [
+  { file: "windowalarm", x: 88 },
+  { file: "loiter", x: 262 },
+  { file: "patrol", x: 436 },
+  { file: "dogparking", x: 752 },
+];
+
+// Shelves of goods inside the shop, blurred so the stickers stand out.
+const GOODS = [
+  "#c98f5a",
+  "#7d9a78",
+  "#e3c58d",
+  "#a9604a",
+  "#6d8ba6",
+  "#d9b48a",
+];
 
 /** A shop window and door seen from the street, with stickers on the glass. */
 export default function Shopfront() {
   return (
     <svg
-      viewBox="0 0 1000 760"
+      viewBox="0 0 1000 750"
       role="img"
-      aria-label="A shop seen from the street, with stickers on its window and door showing a QR code, a window alarm warning, a door warning and dog parking"
+      aria-label="A shop seen from the street, with window alarm, no loitering and security stickers in the window, and dog parking and QR code stickers on the door"
       className="block w-full rounded-3xl"
     >
       <defs>
-        <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#b9d2e6" />
-          <stop offset="1" stopColor="#e2eef7" />
+        <linearGradient id="room" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f7ead2" />
+          <stop offset="1" stopColor="#cdb393" />
         </linearGradient>
-        <clipPath id="panes">
-          <path d="M60 170h530v430H60zM676 170h258v500H676z" />
+        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#bcd3e6" stopOpacity="0.4" />
+        </linearGradient>
+        <radialGradient id="lamp">
+          <stop offset="0" stopColor="#fffdf4" />
+          <stop offset="0.35" stopColor="#ffedbd" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#ffe7ad" stopOpacity="0" />
+        </radialGradient>
+        <filter id="far" x="-5%" y="-5%" width="110%" height="110%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+        <clipPath id="glass">
+          <rect x="52" y="172" width="552" height="452" rx="4" />
+          <rect x="692" y="172" width="252" height="492" rx="4" />
         </clipPath>
       </defs>
 
-      <rect width="1000" height="760" fill="#0a5cab" />
-      <rect y="700" width="1000" height="60" fill="#c9d3dc" />
-
-      {/* Name board */}
-      <rect x="24" y="24" width="952" height="104" rx="6" fill="#0f2238" />
+      {/* Painted front, name board and pavement */}
+      <rect width="1000" height="750" fill="#0f2238" />
+      <rect y="126" width="1000" height="8" fill="#24405f" />
       <text
         x="500"
-        y="94"
+        y="67"
+        dominantBaseline="central"
         textAnchor="middle"
-        fontSize="52"
+        fontSize="50"
         className="display"
         fill="#fff"
       >
         Your shop
       </text>
+      <rect y="712" width="1000" height="38" fill="#b8c2cb" />
 
-      {/* Glass, lamps and shelves behind it, then reflections */}
-      <rect x="40" y="150" width="570" height="470" fill="#fff" />
-      <rect x="650" y="150" width="310" height="550" fill="#fff" />
-      <g clipPath="url(#panes)">
-        <rect width="1000" height="760" fill="url(#glass)" />
-        <g fill="#7f9fb9">
-          <path d="M178 170h4v60h-4zM323 170h4v40h-4zM468 170h4v60h-4z" />
-          <path d="M150 262a30 32 0 0 1 60 0zM295 242a30 32 0 0 1 60 0zM440 262a30 32 0 0 1 60 0z" />
-          <path d="M60 560h530v12H60z" />
+      {/* Frames */}
+      <rect x="36" y="156" width="584" height="484" rx="8" fill="#24405f" />
+      <rect x="672" y="152" width="292" height="560" rx="8" fill="#24405f" />
+
+      <g clipPath="url(#glass)">
+        <rect width="1000" height="750" fill="url(#room)" />
+        <g filter="url(#far)">
+          {[330, 470, 610].map((shelf, row) => (
+            <g key={shelf}>
+              {Array.from({ length: 22 }, (_, i) => (
+                <rect
+                  key={i}
+                  x={20 + i * 45}
+                  y={shelf - 52 - ((i * 7 + row * 5) % 4) * 9}
+                  width={30 + ((i + row) % 3) * 5}
+                  height={90}
+                  fill={GOODS[(i * 5 + row * 2) % GOODS.length]}
+                />
+              ))}
+              <rect y={shelf} width="1000" height="16" fill="#8a6a4c" />
+            </g>
+          ))}
         </g>
+        {[150, 328, 506, 818].map((x) => (
+          <circle key={x} cx={x} cy="218" r="62" fill="url(#lamp)" />
+        ))}
+        <rect width="1000" height="750" fill="url(#shine)" />
         <path
-          d="M150 160h90L-60 620h-90zM270 160h30L0 620h-30zM850 160h70L620 700h-70z"
+          d="M250 150h120L90 680H-30zM410 150h36L166 680h-36zM880 150h70L670 700h-70z"
           fill="#fff"
-          opacity="0.35"
+          opacity="0.16"
         />
       </g>
-      <rect x="650" y="395" width="14" height="110" rx="7" fill="#0f2238" />
 
-      {/* Stickers */}
+      <rect x="678" y="400" width="8" height="104" rx="4" fill="#e6ebf0" />
+
       <g className="sign-shadow">
-        <image
-          href="/signs/dooropens.webp"
-          x={722}
-          y={208}
-          width={168}
-          height={228}
-        />
-        <image
-          href="/signs/dogparking.webp"
-          x={749}
-          y={480}
-          width={114}
-          height={155}
-        />
-        <SignSvg
-          x={92}
-          y={314}
-          width={168}
-          height={228}
-          type="qr"
-          heading="Leave a review"
-          message="Scan to start"
-        />
-        <image
-          href="/signs/windowalarm.webp"
-          x={446}
-          y={386}
-          width={114}
-          height={155}
+        {STICKERS.map(({ file, x }) => (
+          <image
+            key={file}
+            href={`/signs/${file}.webp`}
+            x={x}
+            y={TOP}
+            width={WIDTH}
+            height={HEIGHT}
+          />
+        ))}
+        <QrSticker
+          style="wording"
+          link="https://www.stickerology.com/#windows"
+          wording="Scan for our menu"
+          x={752}
+          y={TOP + HEIGHT + 26}
+          width={WIDTH}
+          height={WIDTH}
         />
       </g>
     </svg>

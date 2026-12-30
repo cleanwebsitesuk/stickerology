@@ -4,10 +4,11 @@ import SizeGuide from "@/components/size-guide";
 import Studio from "@/components/studio";
 import { EBAY_FEEDBACK_URL, PHONE, whatsappLink } from "@/lib/site";
 
-const RATINGS = [
-  ["43K", "items sold"],
-  ["4.9 out of 5", "for accurate description"],
-  ["4.9 out of 5", "for communication"],
+// Real comments left by buyers on eBay, word for word.
+const REVIEWS = [
+  "Excellent seller. Great communication. Custom order. Really pleased. Thank you",
+  "Perfect - exactly as described. Does a great job.",
+  "Excellent seller as always. Happy return customer. Recommended. Thank you",
 ];
 
 const WRAP = "mx-auto max-w-[80rem] px-5 lg:px-8";
@@ -40,43 +41,34 @@ export default function Home() {
       <Studio />
       <SizeGuide />
 
-      <section aria-label="Customer satisfaction" className="bg-panel text-ink">
-        <div
-          className={`${WRAP} grid items-center gap-x-16 gap-y-10 py-16 sm:py-24 lg:grid-cols-2`}
-        >
-          <div>
-            <p className="display text-[clamp(5rem,15vw,11rem)] text-blue">
-              98.3%
-            </p>
-            <h2 className="display mt-3 text-3xl sm:text-5xl">
-              positive customer feedback
-            </h2>
-          </div>
-          <div>
-            <dl>
-              {RATINGS.map(([value, label]) => (
-                <div
-                  key={label}
-                  className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-ink/20 py-4 first:pt-0"
-                >
-                  <dt className="text-lg">{label}</dt>
-                  <dd className="order-first text-2xl font-bold sm:text-3xl">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-6 leading-relaxed text-body">
-              Ratings from buyers at our eBay shop, Dadmiral, open since 2010.
-              Scores out of 5 are averages for the last 12 months.{" "}
-              <a
-                href={EBAY_FEEDBACK_URL}
-                className="font-bold text-ink underline decoration-2 underline-offset-4"
-              >
-                Read the feedback
-              </a>
-            </p>
-          </div>
+      <section aria-labelledby="reviews" className="bg-panel text-ink">
+        <div className={`${WRAP} py-16 sm:py-24`}>
+          <h2 id="reviews" className="text-lg font-bold text-blue sm:text-xl">
+            What our customers say
+          </h2>
+          <blockquote className="display mt-5 max-w-5xl text-[clamp(2rem,5vw,4rem)] leading-[1.08]">
+            “Good quality stickers, fantastic quality products and a
+            professional customer service”
+          </blockquote>
+          <ul className="mt-12 grid gap-x-12 gap-y-8 sm:mt-16 md:grid-cols-3">
+            {REVIEWS.map((review) => (
+              <li key={review} className="border-t-2 border-ink pt-5">
+                <blockquote className="text-xl font-semibold leading-snug">
+                  “{review}”
+                </blockquote>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-12 max-w-3xl text-lg leading-relaxed text-body">
+            All from verified buyers at our eBay shop, where we have sold 43K
+            items and 98.3% of feedback in the last 12 months was positive.{" "}
+            <a
+              href={EBAY_FEEDBACK_URL}
+              className="font-bold text-ink underline decoration-2 underline-offset-4"
+            >
+              Read all the feedback
+            </a>
+          </p>
         </div>
       </section>
 

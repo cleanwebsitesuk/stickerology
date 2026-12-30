@@ -1,90 +1,160 @@
 "use client";
 
 import { useState } from "react";
+import QrSticker, { QR_STYLES, type QrStyle } from "@/components/qr-sticker";
 import SignSvg, {
   DAYS,
-  USUAL_HOURS,
+  EXAMPLE_HOURS,
   type SignType,
 } from "@/components/sign-svg";
 import { whatsappLink } from "@/lib/site";
 
-type Draft = { heading: string; message: string; link: string };
-
-const TYPES: { id: SignType; label: string; colour: string }[] = [
-  { id: "hours", label: "Opening hours", colour: "bg-ink" },
-  { id: "qr", label: "QR code", colour: "bg-ink" },
-  { id: "warning", label: "Warning", colour: "bg-yellow" },
-  { id: "prohibited", label: "Not allowed", colour: "bg-red" },
-  { id: "instruction", label: "Instruction", colour: "bg-blue" },
-  { id: "information", label: "Information", colour: "bg-green" },
-];
+type StickerType = SignType | "qr";
+type Field = { label: string; example: string; max: number };
 
 const FITTINGS = ["Inside the window", "Door, wall or counter"];
 
-const START: Record<SignType, Draft> = {
-  hours: { heading: "Your shop name", message: "", link: "" },
-  warning: { heading: "Caution", message: "Mind the step", link: "" },
-  prohibited: {
-    heading: "Staff only",
-    message: "beyond this point",
-    link: "",
-  },
-  instruction: {
-    heading: "Please queue here",
-    message: "and wait to be served",
-    link: "",
-  },
-  information: {
-    heading: "Deliveries",
-    message: "Please use the side door",
-    link: "",
+const wording = (heading: string, message: string): Field[] => [
+  { label: "Heading", example: heading, max: 30 },
+  { label: "Message", example: message, max: 70 },
+];
+
+const TYPES: Record<
+  StickerType,
+  { label: string; colour: string; fields: Field[] }
+> = {
+  hours: {
+    label: "Opening hours",
+    colour: "bg-ink",
+    fields: [
+      { label: "Shop name", example: "Your shop name", max: 30 },
+      ...DAYS.map((label, i) => ({
+        label,
+        example: EXAMPLE_HOURS[i],
+        max: 18,
+      })),
+    ],
   },
   qr: {
-    heading: "Scan me",
-    message: "to visit our website",
-    link: "https://www.stickerology.com",
+    label: "QR code",
+    colour: "bg-ink",
+    fields: [
+      { label: "Link to open", example: "www.yourshop.co.uk", max: 200 },
+      { label: "Wording", example: "Scan for our menu", max: 30 },
+    ],
+  },
+  warning: {
+    label: "Warning",
+    colour: "bg-yellow",
+    fields: wording("Caution", "Mind the step"),
+  },
+  prohibited: {
+    label: "Not allowed",
+    colour: "bg-red",
+    fields: wording("Staff only", "beyond this point"),
+  },
+  instruction: {
+    label: "Instruction",
+    colour: "bg-blue",
+    fields: wording("Please queue here", "and wait to be served"),
+  },
+  information: {
+    label: "Information",
+    colour: "bg-green",
+    fields: wording("Deliveries", "Please use the side door"),
   },
 };
 
-const QR_EXAMPLES = [
-  { heading: "Our menu", message: "Scan to view" },
-  { heading: "Leave a review", message: "Scan to start" },
-  { heading: "Book online", message: "Scan to start" },
-];
+const TYPE_IDS = Object.keys(TYPES) as StickerType[];
 
-const FIELD =
-  "mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-lg font-normal text-ink outline-none focus:border-ink";
+const QR_EXAMPLES: Record<QrStyle, { link: string; wording?: string }> = {
+  plain: { link: "https://www.stickerology.com/#design" },
+  border: { link: "https://www.stickerology.com/#sizes" },
+  wording: {
+    link: "https://www.stickerology.com/#contact",
+    wording: "Scan to book online",
+  },
+};
 
+const INPUT =
+  "mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-lg font-normal text-ink outline-none placeholder:text-[#6b7680] focus:border-ink";
 const PILL =
   "flex cursor-pointer items-center gap-2.5 rounded-full border-2 px-4 py-2 font-bold text-ink transition-colors";
-const PILL_ON = "border-ink bg-panel";
-const PILL_OFF = "border-line hover:border-ink";
 
 // Glass with a reflection, inside a white window frame.
 const GLASS =
   "border-[10px] border-white bg-[linear-gradient(115deg,#c6dbeb_0_30%,#e4eff7_30%_44%,#cfe1ef_44%_50%,#e4eff7_50%_54%,#d3e3f0_54%)] shadow-[0_0_0_2px_var(--color-line)]";
 
-export default function Studio() {
-  const [type, setType] = useState<SignType>("hours");
-  const [fitting, setFitting] = useState(FITTINGS[0]);
-  const [hours, setHours] = useState(USUAL_HOURS);
-  const [drafts, setDrafts] = useState(START);
-  const draft = drafts[type];
-  const current = TYPES.find((t) => t.id === type)!;
+function Choices<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { id: T; label: string; colour?: string }[];
+  value: T;
+  onChange: (id: T) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="font-bold text-ink">{label}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={value === o.id}
+            onClick={() => onChange(o.id)}
+            className={`${PILL} ${
+              value === o.id
+                ? "border-ink bg-panel"
+                : "border-line hover:border-ink"
+            }`}
+          >
+            {o.colour && (
+              <span className={`h-4 w-4 rounded-full ${o.colour}`} />
+            )}
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-  function edit(field: keyof Draft, value: string) {
-    setDrafts({ ...drafts, [type]: { ...draft, [field]: value } });
+export default function Studio() {
+  const [type, setType] = useState<StickerType>("hours");
+  const [typed, setTyped] = useState<Partial<Record<StickerType, string[]>>>(
+    {},
+  );
+  const [qrStyle, setQrStyle] = useState<QrStyle>("wording");
+  const [fitting, setFitting] = useState(FITTINGS[0]);
+
+  const { label, fields } = TYPES[type];
+  const entries = typed[type] ?? fields.map(() => "");
+  // Show the example wording until something has been typed.
+  const started = entries.some((entry) => entry.trim());
+  const shown = started ? entries : fields.map((f) => f.example);
+  const isUsed = (i: number) =>
+    type !== "qr" || i === 0 || qrStyle === "wording";
+
+  function edit(index: number, value: string) {
+    setTyped({
+      ...typed,
+      [type]: entries.map((entry, i) => (i === index ? value : entry)),
+    });
   }
 
   const enquiry = [
     "Hello, I would like a sticker made.",
-    `Type: ${current.label}`,
+    `Type: ${label}`,
+    type === "qr" && `Style: ${QR_STYLES.find((s) => s.id === qrStyle)!.label}`,
+    ...fields.map(
+      (f, i) =>
+        isUsed(i) && entries[i].trim() && `${f.label}: ${entries[i].trim()}`,
+    ),
     `Where: ${fitting}`,
-    `${type === "hours" ? "Shop name" : "Heading"}: ${draft.heading}`,
-    ...(type === "hours"
-      ? DAYS.map((day, i) => `${day}: ${hours[i]}`)
-      : [`Message: ${draft.message}`]),
-    type === "qr" ? `Link: ${draft.link}` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -103,114 +173,74 @@ export default function Studio() {
             Choose a type, add your wording and send it to us for a price.
           </p>
 
-          <div
-            role="group"
-            aria-label="Type of sticker"
-            className="mt-7 flex flex-wrap gap-2"
-          >
-            {TYPES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={type === t.id}
-                onClick={() => setType(t.id)}
-                className={`${PILL} ${type === t.id ? PILL_ON : PILL_OFF}`}
-              >
-                <span className={`h-4 w-4 rounded-full ${t.colour}`} />
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 max-w-lg space-y-5">
+          <div className="mt-7 max-w-lg space-y-6">
+            <Choices
+              label="Type"
+              options={TYPE_IDS.map((id) => ({ id, ...TYPES[id] }))}
+              value={type}
+              onChange={setType}
+            />
             {type === "qr" && (
-              <label className="block font-bold text-ink">
-                Link to open
-                <input
-                  type="url"
-                  maxLength={200}
-                  value={draft.link}
-                  onChange={(e) => edit("link", e.target.value)}
-                  className={FIELD}
-                />
-              </label>
-            )}
-            <label className="block font-bold text-ink">
-              {type === "hours" ? "Shop name" : "Heading"}
-              <input
-                type="text"
-                maxLength={30}
-                value={draft.heading}
-                onChange={(e) => edit("heading", e.target.value)}
-                className={FIELD}
+              <Choices
+                label="Style"
+                options={[...QR_STYLES]}
+                value={qrStyle}
+                onChange={setQrStyle}
               />
-            </label>
-            {type === "hours" ? (
-              <div className="grid gap-5 sm:grid-cols-3 sm:gap-3">
-                {DAYS.map((day, i) => (
-                  <label key={day} className="block font-bold text-ink">
-                    {day}
-                    <input
-                      type="text"
-                      maxLength={18}
-                      value={hours[i]}
-                      onChange={(e) =>
-                        setHours(
-                          hours.map((h, j) => (j === i ? e.target.value : h)),
-                        )
-                      }
-                      className={FIELD}
-                    />
-                  </label>
-                ))}
-              </div>
-            ) : (
-              <label className="block font-bold text-ink">
-                Message
-                <input
-                  type="text"
-                  maxLength={70}
-                  value={draft.message}
-                  onChange={(e) => edit("message", e.target.value)}
-                  className={FIELD}
-                />
-              </label>
             )}
-            <div>
-              <p id="fitting" className="font-bold text-ink">
-                Where will it go?
-              </p>
-              <div
-                role="group"
-                aria-labelledby="fitting"
-                className="mt-2 flex flex-wrap gap-2"
-              >
-                {FITTINGS.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={fitting === f}
-                    onClick={() => setFitting(f)}
-                    className={`${PILL} ${fitting === f ? PILL_ON : PILL_OFF}`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
+            <div
+              className={`grid gap-5 ${type === "hours" ? "sm:grid-cols-3 sm:gap-x-3" : ""}`}
+            >
+              {fields.map(
+                (f, i) =>
+                  isUsed(i) && (
+                    <label
+                      key={`${type} ${f.label}`}
+                      className={`block font-bold text-ink ${type === "hours" && i === 0 ? "sm:col-span-3" : ""}`}
+                    >
+                      {f.label}
+                      <input
+                        type="text"
+                        inputMode={type === "qr" && i === 0 ? "url" : "text"}
+                        maxLength={f.max}
+                        placeholder={f.example}
+                        value={entries[i]}
+                        onChange={(e) => edit(i, e.target.value)}
+                        className={INPUT}
+                      />
+                    </label>
+                  ),
+              )}
             </div>
+            <Choices
+              label="Where will it go?"
+              options={FITTINGS.map((id) => ({ id, label: id }))}
+              value={fitting}
+              onChange={setFitting}
+            />
           </div>
         </div>
 
         <div>
           <div
-            className={`flex items-center justify-center rounded-3xl px-6 py-10 sm:py-14 ${fitting === FITTINGS[0] ? GLASS : "bg-panel"}`}
+            className={`flex min-h-[24rem] items-center justify-center rounded-3xl px-6 py-10 sm:min-h-[33rem] ${fitting === FITTINGS[0] ? GLASS : "bg-panel"}`}
           >
-            <SignSvg
-              type={type}
-              {...draft}
-              hours={hours}
-              className="sign-shadow w-full max-w-[19rem]"
-            />
+            {type === "qr" ? (
+              <QrSticker
+                style={qrStyle}
+                link={entries[0]}
+                wording={shown[1]}
+                className="sign-shadow w-full max-w-[19rem]"
+              />
+            ) : (
+              <SignSvg
+                type={type}
+                heading={shown[0]}
+                message={type === "hours" ? "" : shown[1]}
+                hours={type === "hours" ? shown.slice(1) : undefined}
+                className="sign-shadow w-full max-w-[19rem]"
+              />
+            )}
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <p className="max-w-xs leading-snug">
@@ -228,32 +258,42 @@ export default function Studio() {
         </div>
       </section>
 
-      <section id="qr-codes" className="overflow-hidden bg-ink text-white">
-        <div className="mx-auto grid max-w-[80rem] items-center gap-14 px-5 py-16 sm:py-24 lg:grid-cols-[1fr_1.15fr] lg:px-8">
-          <div>
+      <section id="qr-codes" className="bg-ink text-white">
+        <div className="mx-auto max-w-[80rem] px-5 py-16 sm:py-24 lg:px-8">
+          <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-2">
             <h2 className="display text-4xl sm:text-6xl">QR code stickers</h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed">
-              Put one in your window so people can open your menu, booking page
-              or reviews from the street, even when you are closed.
+            <p className="max-w-lg text-lg leading-relaxed">
+              Customers scan the code to open your menu, booking page or
+              website, even when you are closed. Choose a style to try it with
+              your own link.
             </p>
-            <a
-              href="#design"
-              onClick={() => setType("qr")}
-              className="mt-7 inline-block rounded-full bg-white px-7 py-3.5 text-lg font-bold text-ink transition-colors hover:bg-panel"
-            >
-              Create a QR code sticker
-            </a>
           </div>
-          <div className="grid grid-cols-3 gap-3 sm:gap-6">
-            {QR_EXAMPLES.map((example) => (
-              <SignSvg
-                key={example.heading}
-                type="qr"
-                {...example}
-                className="sign-shadow w-full"
-              />
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-14 sm:grid-cols-3 sm:gap-10 lg:gap-16">
+            {QR_STYLES.map((s) => (
+              <li
+                key={s.id}
+                className="last:col-span-2 last:mx-auto last:w-[calc(50%-0.5rem)] sm:last:col-span-1 sm:last:w-full"
+              >
+                <a
+                  href="#design"
+                  onClick={() => {
+                    setType("qr");
+                    setQrStyle(s.id);
+                  }}
+                  className="group block text-center"
+                >
+                  <QrSticker
+                    style={s.id}
+                    {...QR_EXAMPLES[s.id]}
+                    className="w-full transition-transform duration-300 motion-safe:group-hover:-translate-y-1.5"
+                  />
+                  <span className="mt-4 block text-lg font-bold underline-offset-4 group-hover:underline sm:text-xl">
+                    {s.label}
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
     </>
