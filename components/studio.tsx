@@ -255,7 +255,7 @@ export default function Studio() {
     <>
       <section
         id="design"
-        className="mx-auto flex max-w-[80rem] flex-col gap-5 px-5 py-14 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-24"
+        className="mx-auto flex max-w-[80rem] flex-col gap-4 px-5 py-11 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-24"
       >
         {/* The two columns dissolve on small screens so the preview can sit
             between the type and the options. */}
@@ -354,7 +354,7 @@ export default function Studio() {
 
         <div className="contents lg:block">
           <div
-            className={`order-2 flex min-h-[18rem] items-center justify-center rounded-3xl px-6 py-5 lg:min-h-[30rem] lg:py-8 ${FITTINGS.find((f) => f.id === fitting)!.backdrop}`}
+            className={`order-2 flex min-h-[15.5rem] items-center justify-center rounded-3xl px-6 py-3 lg:min-h-[30rem] lg:py-8 ${FITTINGS.find((f) => f.id === fitting)!.backdrop}`}
           >
             {type === "qr" ? (
               <QrSticker
@@ -364,7 +364,7 @@ export default function Studio() {
                 colour={swapped ? other : colour}
                 textColour={swapped ? colour : other}
                 above={above}
-                className="sign-shadow w-full max-w-[11rem] lg:max-w-[19rem]"
+                className="sign-shadow w-full max-w-[10rem] lg:max-w-[19rem]"
               />
             ) : (
               <SignSvg
@@ -374,7 +374,7 @@ export default function Studio() {
                 hours={type === "hours" ? shown.slice(1) : undefined}
                 background={swapped ? other : colour}
                 colour={swapped ? colour : other}
-                className="sign-shadow w-full max-w-[11rem] lg:max-w-[19rem]"
+                className="sign-shadow w-full max-w-[10rem] lg:max-w-[19rem]"
               />
             )}
           </div>
@@ -428,8 +428,8 @@ export default function Studio() {
           )}
           <div className="order-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:mt-5">
             <p className="max-w-xs leading-snug">
-              Made in any size or shape, with your logo if you like. We match
-              your colours as closely as we can.
+              Any size or shape, with your logo if you like. Colours matched as
+              closely as possible.
             </p>
             <a
               href={whatsappLink(enquiry)}
