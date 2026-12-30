@@ -100,3 +100,45 @@ figcaption {
 a:hover .peel:not(.peel-hover) {
   --peel: 2.5rem;
 }
+
+/* Colour sliders. --track is the bar and --thumb the colour of the handle. */
+.slider {
+  display: block;
+  width: 100%;
+  height: 2.25rem;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 1.25rem;
+  border-radius: 1rem;
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px rgb(15 34 56 / 0.18);
+}
+.slider::-moz-range-track {
+  height: 1.25rem;
+  border-radius: 1rem;
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px rgb(15 34 56 / 0.18);
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 2.125rem;
+  height: 2.125rem;
+  margin-top: -0.4375rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 1px 6px rgb(15 34 56 / 0.5);
+}
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 1px 6px rgb(15 34 56 / 0.5);
+}

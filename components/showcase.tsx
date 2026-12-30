@@ -6,7 +6,6 @@ import { RANGE } from "@/lib/range";
 
 const NAV = [
   { href: "#windows", label: "Window stickers" },
-  { href: "#design", label: "Design your own" },
   { href: "#qr-codes", label: "QR codes" },
   { href: "#sizes", label: "Sizes" },
 ];
@@ -126,18 +125,10 @@ export default function Showcase() {
         <h1 className="display text-[clamp(2.5rem,6.4vw,5.25rem)] lg:text-[clamp(3rem,5.1vw,4.6rem)]">
           Window&nbsp;stickers and signs for&nbsp;shops, taxis and&nbsp;more
         </h1>
-        <div className="lg:pb-2">
-          <p className="max-w-md text-lg font-medium leading-snug sm:text-xl">
-            Choose a ready-made design, or have one made with your own wording
-            and logo.
-          </p>
-          <a
-            href="#design"
-            className="mt-5 hidden rounded-full bg-blue px-7 py-3.5 text-lg font-bold text-white transition-colors hover:bg-ink lg:inline-block"
-          >
-            Design your own
-          </a>
-        </div>
+        <p className="max-w-md text-lg font-medium leading-snug sm:text-xl lg:pb-2">
+          Choose a ready-made design, or have one made with your own wording and
+          logo.
+        </p>
       </div>
 
       <section aria-label="Examples of our signs" className="mt-6 sm:mt-9">

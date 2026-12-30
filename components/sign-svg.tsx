@@ -1,3 +1,5 @@
+import { brightness } from "@/lib/colour";
+
 export type SignType =
   "hours" | "warning" | "prohibited" | "instruction" | "information";
 
@@ -185,9 +187,9 @@ export default function SignSvg({
   ]
     .filter(Boolean)
     .join(". ");
-  // On a white sticker the symbol and panel outline take the text colour, as
-  // white shapes would disappear. A warning triangle is outlined already.
-  const invert = background === "#fff";
+  // With a very pale colour the symbol and panel outline take the text colour,
+  // as pale shapes would disappear on the white sticker. A warning triangle is outlined already.
+  const invert = brightness(background) > 0.72;
   const font = {
     textAnchor: "middle" as const,
     fontFamily: "Arial, Helvetica, sans-serif",

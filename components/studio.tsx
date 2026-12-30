@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import QrSticker, { QR_STYLES, type QrStyle } from "@/components/qr-sticker";
 import SignSvg, {
   DAYS,
   EXAMPLE_HOURS,
   type SignType,
 } from "@/components/sign-svg";
+import { BLACK, hexOf, nameOf, readableOn } from "@/lib/colour";
 import { whatsappLink } from "@/lib/site";
 
 type StickerType = SignType | "qr";
@@ -82,29 +83,23 @@ const TYPES: Record<
 
 const TYPE_IDS = Object.keys(TYPES) as StickerType[];
 
-// Colours offered in the preview. We can print any other colour too.
-const COLOURS = {
-  Black: "#111",
-  White: "#fff",
-  Blue: "#1468a8",
-  Red: "#c01f2e",
-  Green: "#0f7f39",
-  Yellow: "#f5c800",
-  Pink: "#d6287b",
-  Purple: "#5b2d8e",
-};
-type Colour = keyof typeof COLOURS;
-type Pair = { background: Colour; text: Colour };
+// A colour is picked by hue and shade, and paired with black or white.
+// Normally it fills the sticker. Swapped, it colours the text instead.
+type Look = { hue: number; shade: number; swapped: boolean };
 
-const USUAL_COLOURS: Record<StickerType, Pair> = {
-  hours: { background: "White", text: "Black" },
-  qr: { background: "Black", text: "White" },
-  warning: { background: "Yellow", text: "Black" },
-  prohibited: { background: "Red", text: "White" },
-  instruction: { background: "Blue", text: "White" },
-  information: { background: "Green", text: "White" },
+const USUAL_LOOKS: Record<StickerType, Look> = {
+  hours: { hue: 206, shade: 0, swapped: true },
+  qr: { hue: 206, shade: 0, swapped: false },
+  warning: { hue: 49, shade: 48, swapped: false },
+  prohibited: { hue: 354, shade: 42, swapped: false },
+  instruction: { hue: 206, shade: 36, swapped: false },
+  information: { hue: 143, shade: 28, swapped: false },
 };
 
+const RAINBOW = `linear-gradient(90deg, ${[0, 60, 120, 180, 240, 300, 360].map((h) => hexOf(h, 48)).join(", ")})`;
+
+const SMALL_BUTTON =
+  "cursor-pointer rounded-full border-2 border-line px-3.5 py-1.5 font-bold text-ink transition-colors hover:border-ink";
 const INPUT =
   "mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-lg font-normal text-ink outline-none placeholder:text-[#6b7680] focus:border-ink";
 const PILL =
@@ -153,40 +148,35 @@ function Choices<T extends string>({
   );
 }
 
-function Swatches({
+function Slider({
   label,
+  valueText,
   value,
+  max,
+  track,
+  thumb,
   onChange,
-  options = Object.keys(COLOURS) as Colour[],
 }: {
   label: string;
-  value: Colour;
-  onChange: (colour: Colour) => void;
-  options?: Colour[];
+  valueText: string;
+  value: number;
+  max: number;
+  track: string;
+  thumb: string;
+  onChange: (value: number) => void;
 }) {
   return (
-    <fieldset className="min-w-0">
-      <legend className="font-bold text-ink">
-        {label}: <span className="font-normal">{value.toLowerCase()}</span>
-      </legend>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-label={c}
-            aria-pressed={value === c}
-            onClick={() => onChange(c)}
-            style={{ backgroundColor: COLOURS[c] }}
-            className={`h-9 w-9 cursor-pointer rounded-full border-2 outline-offset-2 ${
-              value === c
-                ? "border-white ring-[3px] ring-ink"
-                : "border-line hover:border-ink"
-            }`}
-          />
-        ))}
-      </div>
-    </fieldset>
+    <input
+      type="range"
+      aria-label={label}
+      aria-valuetext={valueText}
+      min={0}
+      max={max}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="slider"
+      style={{ "--track": track, "--thumb": thumb } as CSSProperties}
+    />
   );
 }
 
@@ -196,8 +186,8 @@ export default function Studio() {
     {},
   );
   const [qrStyle, setQrStyle] = useState<QrStyle>("wording");
-  const [position, setPosition] = useState("Below the code");
-  const [picked, setPicked] = useState<Partial<Record<string, Pair>>>({});
+  const [above, setAbove] = useState(false);
+  const [looks, setLooks] = useState<Partial<Record<StickerType, Look>>>({});
   const [fitting, setFitting] = useState(FITTINGS[0].id);
   // Small screens only: the wording and other options start folded away.
   const [open, setOpen] = useState(false);
@@ -212,16 +202,28 @@ export default function Studio() {
 
   const isBorder = type === "qr" && qrStyle === "border";
   const isWording = type === "qr" && qrStyle === "wording";
-  // Each kind of sticker remembers its own colours.
-  const look = isBorder ? "border" : type;
-  const colours = picked[look] ?? USUAL_COLOURS[type];
+  // The code itself always stays black on white, so that phones can read it.
+  const hasColour = type !== "qr" || qrStyle !== "plain";
+  // Each kind of sticker remembers its own colour.
+  const look = looks[type] ?? USUAL_LOOKS[type];
+  const { hue, shade } = look;
+  const swapped = look.swapped && !isBorder;
+  const colour = hexOf(hue, shade);
+  const colourName = nameOf(hue, shade);
+  const other = readableOn(colour);
+  const otherName = other === BLACK ? "black" : "white";
+  const colourNote =
+    colourName === "black" || colourName === "white"
+      ? colourName
+      : `${colourName} (${colour})`;
 
-  function paint(part: keyof Pair, colour: Colour) {
-    const next = { ...colours, [part]: colour };
-    // Swap the two rather than let the wording vanish into the background.
-    if (next.background === next.text)
-      next[part === "text" ? "background" : "text"] = colours[part];
-    setPicked({ ...picked, [look]: next });
+  function change(next: Partial<Look>) {
+    setLooks({ ...looks, [type]: { ...look, ...next } });
+  }
+
+  // Black and white look the same in every hue, so return to a full colour.
+  function changeHue(next: number) {
+    change({ hue: next, shade: shade < 12 || shade > 88 ? 42 : shade });
   }
 
   function edit(index: number, value: string) {
@@ -239,11 +241,11 @@ export default function Studio() {
       (f, i) =>
         isUsed(i) && entries[i].trim() && `${f.label}: ${entries[i].trim()}`,
     ),
-    isWording && `Wording goes: ${position}`,
-    isBorder && `Border: ${colours.background}`,
-    !isBorder &&
-      (type !== "qr" || isWording) &&
-      `Background: ${colours.background}\nText: ${colours.text}`,
+    isWording && `Wording goes: ${above ? "above" : "below"} the code`,
+    isBorder && `Border: ${colourNote}`,
+    hasColour &&
+      !isBorder &&
+      `Background: ${swapped ? otherName : colourNote}\nText: ${swapped ? colourNote : otherName}`,
     `Where: ${fitting}`,
   ]
     .filter(Boolean)
@@ -277,7 +279,7 @@ export default function Studio() {
             </div>
           </div>
 
-          <div className="order-3 max-w-lg lg:mt-6">
+          <div className="order-4 max-w-lg lg:mt-6">
             <button
               type="button"
               aria-expanded={open}
@@ -285,7 +287,7 @@ export default function Studio() {
               onClick={() => setOpen(!open)}
               className="flex w-full cursor-pointer items-center justify-between rounded-xl border-2 border-ink px-4 py-3 text-lg font-bold text-ink lg:hidden"
             >
-              {open ? "Hide options" : "Change wording and colours"}
+              {open ? "Hide options" : "Add your own wording"}
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
@@ -339,42 +341,6 @@ export default function Studio() {
                     ),
                 )}
               </div>
-              {isWording && (
-                <Choices
-                  oneLine
-                  label="Where does the wording go?"
-                  options={["Below the code", "Above the code"].map((id) => ({
-                    id,
-                    label: id,
-                  }))}
-                  value={position}
-                  onChange={setPosition}
-                />
-              )}
-              {isBorder && (
-                <Swatches
-                  label="Border"
-                  options={(Object.keys(COLOURS) as Colour[]).filter(
-                    (c) => c !== "White",
-                  )}
-                  value={colours.background}
-                  onChange={(c) => paint("background", c)}
-                />
-              )}
-              {(type !== "qr" || isWording) && (
-                <div className="grid gap-6 xl:grid-cols-2 xl:gap-4">
-                  <Swatches
-                    label="Background"
-                    value={colours.background}
-                    onChange={(c) => paint("background", c)}
-                  />
-                  <Swatches
-                    label="Text"
-                    value={colours.text}
-                    onChange={(c) => paint("text", c)}
-                  />
-                </div>
-              )}
               <Choices
                 oneLine
                 label="Where will it go?"
@@ -388,16 +354,16 @@ export default function Studio() {
 
         <div className="contents lg:block">
           <div
-            className={`order-2 flex min-h-[18rem] items-center justify-center rounded-3xl px-6 py-5 lg:min-h-[33rem] lg:py-10 ${FITTINGS.find((f) => f.id === fitting)!.backdrop}`}
+            className={`order-2 flex min-h-[18rem] items-center justify-center rounded-3xl px-6 py-5 lg:min-h-[30rem] lg:py-8 ${FITTINGS.find((f) => f.id === fitting)!.backdrop}`}
           >
             {type === "qr" ? (
               <QrSticker
                 style={qrStyle}
                 link={entries[0]}
                 wording={shown[1]}
-                colour={COLOURS[colours.background]}
-                textColour={COLOURS[colours.text]}
-                above={position === "Above the code"}
+                colour={swapped ? other : colour}
+                textColour={swapped ? colour : other}
+                above={above}
                 className="sign-shadow w-full max-w-[11rem] lg:max-w-[19rem]"
               />
             ) : (
@@ -406,15 +372,64 @@ export default function Studio() {
                 heading={shown[0]}
                 message={type === "hours" ? "" : shown[1]}
                 hours={type === "hours" ? shown.slice(1) : undefined}
-                background={COLOURS[colours.background]}
-                colour={COLOURS[colours.text]}
+                background={swapped ? other : colour}
+                colour={swapped ? colour : other}
                 className="sign-shadow w-full max-w-[11rem] lg:max-w-[19rem]"
               />
             )}
           </div>
-          <div className="order-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:mt-5">
+          {hasColour && (
+            <fieldset className="order-3 min-w-0 lg:mt-5">
+              <legend className="sr-only">Colour</legend>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="mr-auto font-bold text-ink">
+                  Colour: <span className="font-normal">{colourName}</span>
+                </span>
+                {!isBorder && (
+                  <button
+                    type="button"
+                    onClick={() => change({ swapped: !swapped })}
+                    className={SMALL_BUTTON}
+                  >
+                    Swap colours
+                  </button>
+                )}
+                {isWording && (
+                  <button
+                    type="button"
+                    onClick={() => setAbove(!above)}
+                    className={SMALL_BUTTON}
+                  >
+                    Move wording
+                  </button>
+                )}
+              </div>
+              <div className="mt-2.5 space-y-1">
+                <Slider
+                  label="Colour"
+                  valueText={nameOf(hue, 48)}
+                  value={hue}
+                  max={360}
+                  track={RAINBOW}
+                  thumb={hexOf(hue, 48)}
+                  onChange={changeHue}
+                />
+                <Slider
+                  label="Lighter or darker"
+                  valueText={colourName}
+                  value={shade}
+                  max={100}
+                  track={`linear-gradient(90deg, #111, ${hexOf(hue, 50)}, #fff)`}
+                  thumb={colour}
+                  onChange={(next) => change({ shade: next })}
+                />
+              </div>
+            </fieldset>
+          )}
+          <div className="order-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:mt-5">
             <p className="max-w-xs leading-snug">
-              Made in any size, shape or colour, with your logo if you like.
+              Made in any size or shape, with your logo if you like. We match
+              your colours as closely as we can.
             </p>
             <a
               href={whatsappLink(enquiry)}
