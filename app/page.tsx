@@ -5,7 +5,7 @@ import SizeGuide from "@/components/size-guide";
 import StickerCard, { type Glyph, type Shape } from "@/components/sticker-card";
 import Studio from "@/components/studio";
 import Taxi from "@/components/taxi";
-import { EBAY_FEEDBACK_URL, PHONE, whatsappLink } from "@/lib/site";
+import { PHONE, whatsappLink } from "@/lib/site";
 
 const BLUE = { text: "text-blue", bg: "bg-blue" };
 const GREEN = { text: "text-green", bg: "bg-green" };
@@ -112,13 +112,7 @@ export default function Home() {
           </ul>
           <p className="max-w-3xl px-5 text-lg leading-relaxed text-body lg:mt-4 lg:px-8">
             We have sold 43K items on eBay, and 98.3% of feedback in the last 12
-            months was positive.{" "}
-            <a
-              href={EBAY_FEEDBACK_URL}
-              className="font-bold text-ink underline decoration-2 underline-offset-4"
-            >
-              Read all the feedback
-            </a>
+            months was positive.
           </p>
         </div>
       </section>
