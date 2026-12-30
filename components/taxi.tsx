@@ -2,15 +2,15 @@ import QrSticker from "@/components/qr-sticker";
 
 // Same sticker size as the shopfront beside it, lined up on a shared top edge.
 const WIDTH = 132;
-const TOP = 545;
+const TOP = 226;
 
-/** The side of a black cab, with standard stickers on its doors. */
+/** The side of a black cab, with stickers inside the passenger window. */
 export default function Taxi() {
   return (
     <svg
       viewBox="0 0 1000 750"
       role="img"
-      aria-label="A taxi with do not lean, vehicle alarm and QR code stickers on its doors"
+      aria-label="A taxi with vehicle alarm, do not lean and QR code stickers in the passenger window"
       className="block w-full rounded-3xl"
     >
       <defs>
@@ -108,8 +108,8 @@ export default function Taxi() {
 
       <g className="sign-shadow">
         {[
-          { file: "leanvehicle", x: 108 },
-          { file: "vehiclealarm", x: 368 },
+          { file: "vehiclealarm", x: 384 },
+          { file: "leanvehicle", x: 540 },
         ].map(({ file, x }) => (
           <image
             key={file}
@@ -123,9 +123,7 @@ export default function Taxi() {
         <QrSticker
           style="wording"
           wording="Scan to book"
-          colour="#fff"
-          textColour="#111"
-          x={528}
+          x={696}
           y={TOP}
           width={WIDTH}
           height={WIDTH}

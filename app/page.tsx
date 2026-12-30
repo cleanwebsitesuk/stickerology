@@ -1,3 +1,4 @@
+import Indoors from "@/components/indoors";
 import Quality from "@/components/quality";
 import Shopfront from "@/components/shopfront";
 import Showcase from "@/components/showcase";
@@ -70,25 +71,31 @@ export default function Home() {
         <h2 className="display text-4xl text-ink sm:text-6xl">
           Window or standard stickers
         </h2>
-        <div className="mt-6 grid gap-x-8 gap-y-5 text-lg leading-relaxed sm:mt-8 sm:grid-cols-2">
-          <div className="max-w-md">
-            <h3 className="text-xl font-bold text-ink">Window stickers</h3>
-            <p className="mt-1">
-              Go on the inside of the glass and face out, so people can read
-              them from the street.
-            </p>
+        <div className="mt-8 grid gap-x-8 gap-y-10 text-lg leading-relaxed sm:mt-10 lg:grid-cols-3">
+          <div className="flex flex-col gap-5 lg:col-span-2">
+            <div className="max-w-md">
+              <h3 className="text-xl font-bold text-ink">Window stickers</h3>
+              <p className="mt-1">
+                Go on the inside of the glass and face out, so people can read
+                them from the street.
+              </p>
+            </div>
+            <div className="mt-auto grid gap-5 sm:grid-cols-2 lg:gap-8">
+              <Shopfront />
+              <Taxi />
+            </div>
           </div>
-          <div className="max-w-md">
-            <h3 className="text-xl font-bold text-ink">Standard stickers</h3>
-            <p className="mt-1">
-              Go on the front of doors, walls, counters, vehicles and most other
-              smooth surfaces.
-            </p>
+          <div className="flex flex-col gap-5">
+            <div className="max-w-md">
+              <h3 className="text-xl font-bold text-ink">Standard stickers</h3>
+              <p className="mt-1">
+                Go on the front of doors, walls, counters, vehicles and more.
+              </p>
+            </div>
+            <div className="mt-auto sm:max-lg:w-1/2">
+              <Indoors />
+            </div>
           </div>
-        </div>
-        <div className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:gap-8">
-          <Shopfront />
-          <Taxi />
         </div>
       </section>
       <Quality />
