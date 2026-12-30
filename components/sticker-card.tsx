@@ -43,7 +43,7 @@ const GLYPHS = {
 
 export type Glyph = keyof typeof GLYPHS;
 
-export type Shape = "portrait" | "wide" | "strip" | "round";
+export type Shape = "portrait" | "wide" | "strip" | "round" | "label";
 
 const LETTERING = "text-balance font-[Arial,Helvetica,sans-serif] font-bold";
 
@@ -78,10 +78,27 @@ export default function StickerCard({
   glyph: Glyph;
   /** Text and background classes for the sign colour. */
   colour: { text: string; bg: string };
-  foot: string;
+  /** Small print. Labels have none. */
+  foot?: string;
   children: ReactNode;
   className?: string;
 }) {
+  if (shape === "label")
+    return (
+      <div className={`sign-shadow ${className}`}>
+        <div className="rounded-xl bg-white p-1.5">
+          <div
+            className={`flex items-center gap-3 rounded-lg px-4 py-3 leading-tight text-white ${LETTERING} ${colour.bg}`}
+          >
+            <div className={`w-9 shrink-0 ${colour.text}`}>
+              <Symbol glyph={glyph} plain />
+            </div>
+            <div>{children}</div>
+          </div>
+        </div>
+      </div>
+    );
+
   if (shape === "round")
     return (
       <div className={`sign-shadow ${className}`}>

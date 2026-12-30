@@ -9,9 +9,10 @@ const archivo = Archivo({
   subsets: ["latin"],
 });
 
-const title = "Stickerology | Window stickers and signs for shops";
+const title =
+  "Stickerology | Window stickers and signs for shops, taxis and more";
 const description =
-  "Window stickers and signs for shops: door, safety, food and parking signs, QR codes, and custom designs with your own wording and logo in any size.";
+  "Window stickers and signs for shops, taxis, homes and businesses: door, safety, food and vehicle signs, QR codes, and custom designs with your own wording and logo in any size.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.stickerology.com"),

@@ -31,13 +31,18 @@ export default function QrSticker({
   link = "",
   wording = "",
   colour = "#111",
+  textColour = "#fff",
+  above = false,
   ...svgProps
 }: {
   style: QrStyle;
   link?: string;
   wording?: string;
-  /** Colour of the border. */
+  /** Colour around the code. */
   colour?: string;
+  textColour?: string;
+  /** Puts the wording above the code instead of below it. */
+  above?: boolean;
   className?: string;
   x?: number;
   y?: number;
@@ -52,7 +57,8 @@ export default function QrSticker({
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
 
-  const [x, y, size] = WHITE[style];
+  const [x, top, size] = WHITE[style];
+  const y = style === "wording" && above ? 200 - top - size : top;
   const margin = size * 0.11;
   const text = style === "wording" ? wording.trim() : "";
 
@@ -89,13 +95,13 @@ export default function QrSticker({
       {text && (
         <text
           x={100}
-          y={182}
+          y={above ? 18 : 182}
           dominantBaseline="central"
           textAnchor="middle"
           fontFamily="Arial, Helvetica, sans-serif"
           fontWeight={700}
           fontSize={Math.min(19, 178 / widthOf(text))}
-          fill="#fff"
+          fill={textColour}
         >
           {text}
         </text>

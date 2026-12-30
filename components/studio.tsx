@@ -12,7 +12,22 @@ import { whatsappLink } from "@/lib/site";
 type StickerType = SignType | "qr";
 type Field = { label: string; example: string; max: number };
 
-const FITTINGS = ["Inside the window", "Door, wall or counter"];
+// Where a sticker can go, each with a matching backdrop for the preview.
+const FITTINGS = [
+  {
+    id: "Inside the window",
+    // Glass with a reflection, inside a white window frame.
+    backdrop:
+      "border-[10px] border-white bg-[linear-gradient(115deg,#c6dbeb_0_30%,#e4eff7_30%_44%,#cfe1ef_44%_50%,#e4eff7_50%_54%,#d3e3f0_54%)] shadow-[0_0_0_2px_var(--color-line)]",
+  },
+  { id: "Door, wall or counter", backdrop: "bg-panel" },
+  {
+    id: "On a vehicle",
+    // Silver paint with a crease along the door.
+    backdrop:
+      "bg-[linear-gradient(177deg,#eef1f4,#c5cdd5_66%,#8f9ba6_68%,#b7c1ca_72%,#a3aeb8)]",
+  },
+];
 
 const wording = (heading: string, message: string): Field[] => [
   { label: "Heading", example: heading, max: 30 },
@@ -27,7 +42,7 @@ const TYPES: Record<
     label: "Opening hours",
     colour: "bg-[#111]",
     fields: [
-      { label: "Shop name", example: "Your shop name", max: 30 },
+      { label: "Business name", example: "Your business name", max: 30 },
       ...DAYS.map((label, i) => ({
         label,
         example: EXAMPLE_HOURS[i],
@@ -39,8 +54,8 @@ const TYPES: Record<
     label: "QR code",
     colour: "bg-[#111]",
     fields: [
-      { label: "Link to open", example: "www.yourshop.co.uk", max: 200 },
-      { label: "Wording", example: "Scan for our menu", max: 30 },
+      { label: "Link to open", example: "www.yourbusiness.co.uk", max: 200 },
+      { label: "Wording", example: "Scan to book", max: 30 },
     ],
   },
   warning: {
@@ -68,21 +83,32 @@ const TYPES: Record<
 const TYPE_IDS = Object.keys(TYPES) as StickerType[];
 
 // Colours offered in the preview. We can print any other colour too.
-const COLOURS = [
-  { id: "Black", colour: "bg-[#111]", hex: "#111" },
-  { id: "Blue", colour: "bg-blue", hex: "#0a5cab" },
-  { id: "Red", colour: "bg-red", hex: "#c21f30" },
-  { id: "Green", colour: "bg-green", hex: "#0a7a3c" },
-];
+const COLOURS = {
+  Black: "#111",
+  White: "#fff",
+  Blue: "#1468a8",
+  Red: "#c01f2e",
+  Green: "#0f7f39",
+  Yellow: "#f5c800",
+  Pink: "#d6287b",
+  Purple: "#5b2d8e",
+};
+type Colour = keyof typeof COLOURS;
+type Pair = { background: Colour; text: Colour };
+
+const USUAL_COLOURS: Record<StickerType, Pair> = {
+  hours: { background: "White", text: "Black" },
+  qr: { background: "Black", text: "White" },
+  warning: { background: "Yellow", text: "Black" },
+  prohibited: { background: "Red", text: "White" },
+  instruction: { background: "Blue", text: "White" },
+  information: { background: "Green", text: "White" },
+};
 
 const INPUT =
   "mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-lg font-normal text-ink outline-none placeholder:text-[#6b7680] focus:border-ink";
 const PILL =
   "flex shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full border-2 px-4 py-2 font-bold text-ink transition-colors";
-
-// Glass with a reflection, inside a white window frame.
-const GLASS =
-  "border-[10px] border-white bg-[linear-gradient(115deg,#c6dbeb_0_30%,#e4eff7_30%_44%,#cfe1ef_44%_50%,#e4eff7_50%_54%,#d3e3f0_54%)] shadow-[0_0_0_2px_var(--color-line)]";
 
 function Choices<T extends string>({
   label,
@@ -127,14 +153,52 @@ function Choices<T extends string>({
   );
 }
 
+function Swatches({
+  label,
+  value,
+  onChange,
+  options = Object.keys(COLOURS) as Colour[],
+}: {
+  label: string;
+  value: Colour;
+  onChange: (colour: Colour) => void;
+  options?: Colour[];
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="font-bold text-ink">
+        {label}: <span className="font-normal">{value.toLowerCase()}</span>
+      </legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={c}
+            aria-pressed={value === c}
+            onClick={() => onChange(c)}
+            style={{ backgroundColor: COLOURS[c] }}
+            className={`h-9 w-9 cursor-pointer rounded-full border-2 outline-offset-2 ${
+              value === c
+                ? "border-white ring-[3px] ring-ink"
+                : "border-line hover:border-ink"
+            }`}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function Studio() {
   const [type, setType] = useState<StickerType>("hours");
   const [typed, setTyped] = useState<Partial<Record<StickerType, string[]>>>(
     {},
   );
   const [qrStyle, setQrStyle] = useState<QrStyle>("wording");
-  const [colour, setColour] = useState("Black");
-  const [fitting, setFitting] = useState(FITTINGS[0]);
+  const [position, setPosition] = useState("Below the code");
+  const [picked, setPicked] = useState<Partial<Record<string, Pair>>>({});
+  const [fitting, setFitting] = useState(FITTINGS[0].id);
   // Small screens only: the wording and other options start folded away.
   const [open, setOpen] = useState(false);
 
@@ -146,8 +210,19 @@ export default function Studio() {
   const isUsed = (i: number) =>
     type !== "qr" || i === 0 || qrStyle === "wording";
 
-  const hasColour = type === "hours" || (type === "qr" && qrStyle !== "plain");
-  const { hex } = COLOURS.find((c) => c.id === colour)!;
+  const isBorder = type === "qr" && qrStyle === "border";
+  const isWording = type === "qr" && qrStyle === "wording";
+  // Each kind of sticker remembers its own colours.
+  const look = isBorder ? "border" : type;
+  const colours = picked[look] ?? USUAL_COLOURS[type];
+
+  function paint(part: keyof Pair, colour: Colour) {
+    const next = { ...colours, [part]: colour };
+    // Swap the two rather than let the wording vanish into the background.
+    if (next.background === next.text)
+      next[part === "text" ? "background" : "text"] = colours[part];
+    setPicked({ ...picked, [look]: next });
+  }
 
   function edit(index: number, value: string) {
     setTyped({
@@ -164,7 +239,11 @@ export default function Studio() {
       (f, i) =>
         isUsed(i) && entries[i].trim() && `${f.label}: ${entries[i].trim()}`,
     ),
-    hasColour && `Colour: ${colour}`,
+    isWording && `Wording goes: ${position}`,
+    isBorder && `Border: ${colours.background}`,
+    !isBorder &&
+      (type !== "qr" || isWording) &&
+      `Background: ${colours.background}\nText: ${colours.text}`,
     `Where: ${fitting}`,
   ]
     .filter(Boolean)
@@ -206,7 +285,7 @@ export default function Studio() {
               onClick={() => setOpen(!open)}
               className="flex w-full cursor-pointer items-center justify-between rounded-xl border-2 border-ink px-4 py-3 text-lg font-bold text-ink lg:hidden"
             >
-              {open ? "Hide options" : "Add your own wording"}
+              {open ? "Hide options" : "Change wording and colours"}
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
@@ -242,7 +321,7 @@ export default function Studio() {
                       >
                         <span
                           className={
-                            type === "hours" ? "mt-2 w-28 shrink-0 lg:mt-0" : ""
+                            type === "hours" ? "mt-2 w-32 shrink-0 lg:mt-0" : ""
                           }
                         >
                           {f.label}
@@ -260,19 +339,46 @@ export default function Studio() {
                     ),
                 )}
               </div>
-              {hasColour && (
+              {isWording && (
                 <Choices
                   oneLine
-                  label="Colour"
-                  options={COLOURS.map((c) => ({ ...c, label: c.id }))}
-                  value={colour}
-                  onChange={setColour}
+                  label="Where does the wording go?"
+                  options={["Below the code", "Above the code"].map((id) => ({
+                    id,
+                    label: id,
+                  }))}
+                  value={position}
+                  onChange={setPosition}
                 />
+              )}
+              {isBorder && (
+                <Swatches
+                  label="Border"
+                  options={(Object.keys(COLOURS) as Colour[]).filter(
+                    (c) => c !== "White",
+                  )}
+                  value={colours.background}
+                  onChange={(c) => paint("background", c)}
+                />
+              )}
+              {(type !== "qr" || isWording) && (
+                <div className="grid gap-6 xl:grid-cols-2 xl:gap-4">
+                  <Swatches
+                    label="Background"
+                    value={colours.background}
+                    onChange={(c) => paint("background", c)}
+                  />
+                  <Swatches
+                    label="Text"
+                    value={colours.text}
+                    onChange={(c) => paint("text", c)}
+                  />
+                </div>
               )}
               <Choices
                 oneLine
                 label="Where will it go?"
-                options={FITTINGS.map((id) => ({ id, label: id }))}
+                options={FITTINGS.map(({ id }) => ({ id, label: id }))}
                 value={fitting}
                 onChange={setFitting}
               />
@@ -282,14 +388,16 @@ export default function Studio() {
 
         <div className="contents lg:block">
           <div
-            className={`order-2 flex min-h-[18rem] items-center justify-center rounded-3xl px-6 py-5 lg:min-h-[33rem] lg:py-10 ${fitting === FITTINGS[0] ? GLASS : "bg-panel"}`}
+            className={`order-2 flex min-h-[18rem] items-center justify-center rounded-3xl px-6 py-5 lg:min-h-[33rem] lg:py-10 ${FITTINGS.find((f) => f.id === fitting)!.backdrop}`}
           >
             {type === "qr" ? (
               <QrSticker
                 style={qrStyle}
                 link={entries[0]}
                 wording={shown[1]}
-                colour={hex}
+                colour={COLOURS[colours.background]}
+                textColour={COLOURS[colours.text]}
+                above={position === "Above the code"}
                 className="sign-shadow w-full max-w-[11rem] lg:max-w-[19rem]"
               />
             ) : (
@@ -298,7 +406,8 @@ export default function Studio() {
                 heading={shown[0]}
                 message={type === "hours" ? "" : shown[1]}
                 hours={type === "hours" ? shown.slice(1) : undefined}
-                colour={hex}
+                background={COLOURS[colours.background]}
+                colour={COLOURS[colours.text]}
                 className="sign-shadow w-full max-w-[11rem] lg:max-w-[19rem]"
               />
             )}

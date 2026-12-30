@@ -20,7 +20,7 @@ export const RANGE: {
     ],
   },
   {
-    label: "Inside the shop",
+    label: "Indoors",
     tint: "bg-[#e4eefa]",
     signs: [
       { file: "servedwait", alt: "Please wait here to be served" },
@@ -48,9 +48,11 @@ export const RANGE: {
     ],
   },
   {
-    label: "Parking",
+    label: "Vehicles and parking",
     tint: "bg-[#e6f2ec]",
     signs: [
+      { file: "vehiclealarm", alt: "Warning, this vehicle is alarmed" },
+      { file: "leanvehicle", alt: "Do not lean on the vehicles" },
       { file: "ebike", alt: "E-bike parking" },
       { file: "evpoint", alt: "EV charging point" },
       { file: "motorbike", alt: "No motorbike parking" },

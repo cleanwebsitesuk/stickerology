@@ -3,6 +3,7 @@ import Showcase from "@/components/showcase";
 import SizeGuide from "@/components/size-guide";
 import StickerCard, { type Glyph, type Shape } from "@/components/sticker-card";
 import Studio from "@/components/studio";
+import Taxi from "@/components/taxi";
 import { EBAY_FEEDBACK_URL, PHONE, whatsappLink } from "@/lib/site";
 
 const BLUE = { text: "text-blue", bg: "bg-blue" };
@@ -56,30 +57,30 @@ const REVIEWS: {
   },
 ];
 
+const CONTACT =
+  "block w-60 rounded-xl transition-transform motion-safe:hover:-translate-y-1";
 const WRAP = "mx-auto max-w-[80rem] px-5 lg:px-8";
 
 export default function Home() {
   return (
     <main>
       <Showcase />
-      <section
-        id="windows"
-        className={`${WRAP} grid items-center gap-10 pt-16 sm:pt-24 lg:grid-cols-[1fr_1.25fr] lg:gap-16`}
-      >
-        <div>
+      <section id="windows" className={`${WRAP} pt-16 sm:pt-24`}>
+        <div className="grid items-end gap-x-16 gap-y-5 lg:grid-cols-2">
           <h2 className="display text-4xl text-ink sm:text-6xl">
             Fitted inside, seen from the street
           </h2>
-          <p className="mt-5 max-w-md text-lg leading-relaxed">
-            Our window stickers go on the inside of your glass and face out.
-            Customers can read them from the street, while the sticker stays out
-            of the rain and out of reach.
-          </p>
-          <p className="mt-4 max-w-md text-lg leading-relaxed">
-            We also make regular stickers for doors, walls and counters.
+          <p className="max-w-lg text-lg leading-relaxed">
+            Our window stickers go on the inside of the glass and face out, so
+            people can read them while they stay out of the rain and out of
+            reach. We also make regular stickers for doors, walls, counters and
+            vehicles.
           </p>
         </div>
-        <Shopfront />
+        <div className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:gap-8">
+          <Shopfront />
+          <Taxi />
+        </div>
       </section>
       <Studio />
       <SizeGuide />
@@ -126,43 +127,35 @@ export default function Home() {
             <div>
               <h2 className="display text-5xl sm:text-7xl">Contact us</h2>
               <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">
-                Call or message us for a price, or to talk through an idea for
-                your shop.
+                Call or message us for a price, or to talk through an idea.
               </p>
             </div>
-            <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-4 lg:flex-col lg:gap-6 xl:flex-row xl:gap-4">
-              <a
-                href={PHONE.href}
-                className="block w-full max-w-md rounded-2xl sm:w-[62%] lg:w-full xl:w-[62%]"
-              >
+            <div className="flex flex-wrap gap-4 lg:justify-end">
+              <a href={PHONE.href} className={CONTACT}>
                 <StickerCard
-                  shape="wide"
+                  shape="label"
                   glyph="phone"
                   colour={BLUE}
-                  foot="Tap to call"
-                  className="-rotate-2"
+                  className="-rotate-1"
                 >
-                  <span className="text-2xl">
-                    Call us
-                    <br />
-                    <span className="whitespace-nowrap">{PHONE.label}</span>
-                  </span>
+                  <span className="block text-lg">Call us</span>
+                  {PHONE.label}
                 </StickerCard>
               </a>
               <a
                 href={whatsappLink()}
                 target="_blank"
                 rel="noopener"
-                className="block w-56 shrink-0 rounded-full"
+                className={CONTACT}
               >
                 <StickerCard
-                  shape="round"
+                  shape="label"
                   glyph="chat"
                   colour={GREEN}
-                  foot="Tap to message"
-                  className="rotate-3"
+                  className="rotate-1"
                 >
-                  <span className="text-xl">Message us on WhatsApp</span>
+                  <span className="block text-lg">WhatsApp us</span>
+                  Send a message
                 </StickerCard>
               </a>
             </div>

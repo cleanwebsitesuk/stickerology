@@ -4,16 +4,6 @@ export type SignType =
 export const DAYS = ["Mon to Fri", "Saturday", "Sunday"];
 export const EXAMPLE_HOURS = ["9am to 5:30pm", "10am to 4pm", "Closed"];
 
-const PANEL: Record<
-  Exclude<SignType, "hours">,
-  { fill: string; text: string }
-> = {
-  warning: { fill: "#f5c800", text: "#111" },
-  prohibited: { fill: "#c01f2e", text: "#fff" },
-  instruction: { fill: "#1468a8", text: "#fff" },
-  information: { fill: "#0f7f39", text: "#fff" },
-};
-
 const WIDTH = 168;
 const HEIGHT = 80;
 
@@ -64,17 +54,19 @@ function layout(heading: string, message: string) {
 function OpeningHours({
   name,
   hours,
+  background,
   colour,
 }: {
   name: string;
   hours: string[];
+  background: string;
   colour: string;
 }) {
   const timeSize = Math.min(13, ...hours.map((h) => 86 / widthOf(h || " ")));
   const nameSize = Math.min(27, 160 / widthOf(name || " "));
   return (
     <>
-      <rect width={200} height={272} rx={9} fill="#fff" />
+      <rect width={200} height={272} rx={9} fill={background} />
       <rect
         x={7}
         y={7}
@@ -110,25 +102,34 @@ function OpeningHours({
   );
 }
 
-function SignSymbol({ type }: { type: Exclude<SignType, "hours"> }) {
+function SignSymbol({
+  type,
+  fill,
+  mark,
+}: {
+  type: Exclude<SignType, "hours">;
+  /** Colour of the symbol's shape, and of the mark drawn on it. */
+  fill: string;
+  mark: string;
+}) {
   switch (type) {
     case "warning":
       return (
         <>
           <path
             d="M100 19L181 156H19Z"
-            fill="#f5c800"
-            stroke="#111"
+            fill={fill}
+            stroke={mark}
             strokeWidth={13}
             strokeLinejoin="round"
           />
-          <path d="M91 65h18l-4 50h-10z" fill="#111" />
-          <circle cx={100} cy={132} r={8.5} fill="#111" />
+          <path d="M91 65h18l-4 50h-10z" fill={mark} />
+          <circle cx={100} cy={132} r={8.5} fill={mark} />
         </>
       );
     case "prohibited":
       return (
-        <g fill="none" stroke="#c01f2e" strokeWidth={16}>
+        <g fill="none" stroke={fill} strokeWidth={16}>
           <circle cx={100} cy={87} r={67} />
           <path d="M53 40l94 94" />
         </g>
@@ -136,17 +137,17 @@ function SignSymbol({ type }: { type: Exclude<SignType, "hours"> }) {
     case "instruction":
       return (
         <>
-          <circle cx={100} cy={87} r={75} fill="#1468a8" />
-          <path d="M87 36h26l-5 66H92z" fill="#fff" />
-          <circle cx={100} cy={126} r={12} fill="#fff" />
+          <circle cx={100} cy={87} r={75} fill={fill} />
+          <path d="M87 36h26l-5 66H92z" fill={mark} />
+          <circle cx={100} cy={126} r={12} fill={mark} />
         </>
       );
     case "information":
       return (
         <>
-          <rect x={10} y={10} width={180} height={152} rx={5} fill="#0f7f39" />
-          <circle cx={100} cy={48} r={13} fill="#fff" />
-          <path d="M80 72h32v52h12v14H78v-14h12V86H80z" fill="#fff" />
+          <rect x={10} y={10} width={180} height={152} rx={5} fill={fill} />
+          <circle cx={100} cy={48} r={13} fill={mark} />
+          <path d="M80 72h32v52h12v14H78v-14h12V86H80z" fill={mark} />
         </>
       );
   }
@@ -158,8 +159,9 @@ type SignProps = {
   message?: string;
   /** Opening times, in the order of DAYS. */
   hours?: string[];
-  /** Text colour of an opening hours sticker. */
-  colour?: string;
+  background: string;
+  /** Colour of the text. */
+  colour: string;
 };
 
 export default function SignSvg({
@@ -167,7 +169,8 @@ export default function SignSvg({
   heading,
   message = "",
   hours = EXAMPLE_HOURS,
-  colour = "#111",
+  background,
+  colour,
   ...svgProps
 }: SignProps & {
   className?: string;
@@ -182,6 +185,9 @@ export default function SignSvg({
   ]
     .filter(Boolean)
     .join(". ");
+  // On a white sticker the symbol and panel outline take the text colour, as
+  // white shapes would disappear. A warning triangle is outlined already.
+  const invert = background === "#fff";
   const font = {
     textAnchor: "middle" as const,
     fontFamily: "Arial, Helvetica, sans-serif",
@@ -196,19 +202,30 @@ export default function SignSvg({
     >
       {type === "hours" ? (
         <g fontFamily={font.fontFamily} fontWeight={700} fill={colour}>
-          <OpeningHours name={heading.trim()} hours={hours} colour={colour} />
+          <OpeningHours
+            name={heading.trim()}
+            hours={hours}
+            background={background}
+            colour={colour}
+          />
         </g>
       ) : (
         <>
           <rect width={200} height={272} rx={9} fill="#fff" />
-          <SignSymbol type={type} />
+          <SignSymbol
+            type={type}
+            fill={invert && type !== "warning" ? colour : background}
+            mark={invert && type !== "warning" ? background : colour}
+          />
           <rect
             x={10}
             y={170}
             width={180}
             height={88}
             rx={5}
-            fill={PANEL[type].fill}
+            fill={background}
+            stroke={invert ? colour : "none"}
+            strokeWidth={4}
           />
           {layout(heading, message).map((line, i) => (
             <text
@@ -217,14 +234,20 @@ export default function SignSvg({
               x={100}
               y={line.y}
               fontSize={line.size}
-              fill={PANEL[type].text}
+              fill={colour}
             >
               {line.text}
             </text>
           ))}
         </>
       )}
-      <text {...font} x={100} y={267} fontSize={5.5} fill="#121416">
+      <text
+        {...font}
+        x={100}
+        y={267}
+        fontSize={5.5}
+        fill={type === "hours" ? colour : "#121416"}
+      >
         www.stickerology.com
       </text>
     </svg>
