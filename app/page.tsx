@@ -1,19 +1,49 @@
 import Shopfront from "@/components/shopfront";
 import Showcase from "@/components/showcase";
 import SizeGuide from "@/components/size-guide";
+import StickerCard, { type Glyph } from "@/components/sticker-card";
 import Studio from "@/components/studio";
 import { EBAY_FEEDBACK_URL, PHONE, whatsappLink } from "@/lib/site";
 
+const BLUE = { text: "text-blue", bg: "bg-blue" };
+const GREEN = { text: "text-green", bg: "bg-green" };
+const RED = { text: "text-red", bg: "bg-red" };
+const BLACK = { text: "text-[#111]", bg: "bg-[#111]" };
+
 // Real comments left by buyers on eBay, word for word.
-const REVIEWS = [
-  "Excellent seller. Great communication. Custom order. Really pleased. Thank you",
-  "Perfect - exactly as described. Does a great job.",
-  "Excellent seller as always. Happy return customer. Recommended. Thank you",
+const REVIEWS: {
+  text: string;
+  glyph: Glyph;
+  colour: typeof BLUE;
+  tilt: string;
+}[] = [
+  {
+    text: "Good quality stickers, fantastic quality products and a professional customer service",
+    glyph: "thumb",
+    colour: BLUE,
+    tilt: "-rotate-2",
+  },
+  {
+    text: "Perfect - exactly as described. Does a great job.",
+    glyph: "tick",
+    colour: GREEN,
+    tilt: "rotate-1 lg:translate-y-5",
+  },
+  {
+    text: "Excellent seller. Great communication. Custom order. Really pleased. Thank you",
+    glyph: "smile",
+    colour: BLACK,
+    tilt: "-rotate-1",
+  },
+  {
+    text: "Excellent seller as always. Happy return customer. Recommended. Thank you",
+    glyph: "heart",
+    colour: RED,
+    tilt: "rotate-2 lg:translate-y-5",
+  },
 ];
 
 const WRAP = "mx-auto max-w-[80rem] px-5 lg:px-8";
-const CONTACT =
-  "rounded-full bg-white px-7 py-3.5 text-lg font-bold text-ink transition-colors hover:bg-panel";
 
 export default function Home() {
   return (
@@ -41,27 +71,38 @@ export default function Home() {
       <Studio />
       <SizeGuide />
 
-      <section aria-labelledby="reviews" className="bg-panel text-ink">
-        <div className={`${WRAP} py-16 sm:py-24`}>
-          <h2 id="reviews" className="text-lg font-bold text-blue sm:text-xl">
+      <section
+        aria-labelledby="reviews"
+        className="overflow-hidden bg-panel text-ink"
+      >
+        <div className="mx-auto max-w-[80rem] py-16 sm:py-24">
+          <h2
+            id="reviews"
+            className="display px-5 text-4xl sm:text-6xl lg:px-8"
+          >
             What our customers say
           </h2>
-          <blockquote className="display mt-5 max-w-5xl text-[clamp(2rem,5vw,4rem)] leading-[1.08]">
-            “Good quality stickers, fantastic quality products and a
-            professional customer service”
-          </blockquote>
-          <ul className="mt-12 grid gap-x-12 gap-y-8 sm:mt-16 md:grid-cols-3">
-            {REVIEWS.map((review) => (
-              <li key={review} className="border-t-2 border-ink pt-5">
-                <blockquote className="text-xl font-semibold leading-snug">
-                  “{review}”
-                </blockquote>
+          <ul className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-14 pt-10 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:px-8 lg:pt-14">
+            {REVIEWS.map(({ text, tilt, ...card }) => (
+              <li
+                key={text}
+                className="w-[70vw] max-w-[18rem] shrink-0 snap-start lg:w-auto lg:max-w-none"
+              >
+                <StickerCard
+                  {...card}
+                  foot="Verified eBay buyer"
+                  className={`h-full ${tilt}`}
+                >
+                  <blockquote className="text-lg xl:text-xl">
+                    “{text}”
+                  </blockquote>
+                </StickerCard>
               </li>
             ))}
           </ul>
-          <p className="mt-12 max-w-3xl text-lg leading-relaxed text-body">
-            All from verified buyers at our eBay shop, where we have sold 43K
-            items and 98.3% of feedback in the last 12 months was positive.{" "}
+          <p className="max-w-3xl px-5 text-lg leading-relaxed text-body lg:mt-4 lg:px-8">
+            We have sold 43K items on eBay, and 98.3% of feedback in the last 12
+            months was positive.{" "}
             <a
               href={EBAY_FEEDBACK_URL}
               className="font-bold text-ink underline decoration-2 underline-offset-4"
@@ -72,27 +113,51 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="bg-ink text-white">
+      <section id="contact" className="overflow-hidden bg-ink text-white">
         <div className={`${WRAP} pb-8 pt-16 sm:pt-24`}>
-          <h2 className="display text-5xl sm:text-7xl">Contact us</h2>
-          <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">
-            Call or message us for a price, or to talk through an idea for your
-            shop.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={PHONE.href} className={CONTACT}>
-              Call {PHONE.label}
-            </a>
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener"
-              className={CONTACT}
-            >
-              Message us on WhatsApp
-            </a>
+          <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-2">
+            <div>
+              <h2 className="display text-5xl sm:text-7xl">Contact us</h2>
+              <p className="mt-4 max-w-lg text-lg font-medium leading-relaxed sm:text-xl">
+                Call or message us for a price, or to talk through an idea for
+                your shop.
+              </p>
+            </div>
+            <div className="grid max-w-xl grid-cols-2 gap-4 sm:gap-8">
+              <a href={PHONE.href} className="block rounded-2xl">
+                <StickerCard
+                  glyph="phone"
+                  colour={BLUE}
+                  foot="Tap to call"
+                  className="h-full -rotate-2"
+                >
+                  <span className="text-lg sm:text-2xl">
+                    Call us
+                    <br />
+                    <span className="whitespace-nowrap">{PHONE.label}</span>
+                  </span>
+                </StickerCard>
+              </a>
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener"
+                className="block rounded-2xl"
+              >
+                <StickerCard
+                  glyph="chat"
+                  colour={GREEN}
+                  foot="Tap to message"
+                  className="h-full rotate-2"
+                >
+                  <span className="text-lg sm:text-2xl">
+                    Message us on WhatsApp
+                  </span>
+                </StickerCard>
+              </a>
+            </div>
           </div>
-          <p className="mt-16 border-t border-white/30 pt-5 font-semibold sm:mt-24">
+          <p className="mt-16 border-t border-white/30 pt-5 font-semibold sm:mt-20">
             © {new Date().getFullYear()} Stickerology
           </p>
         </div>

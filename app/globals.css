@@ -62,3 +62,41 @@ figcaption {
     }
   }
 }
+
+/* A sticker corner lifting off its backing. --peel is how far it has lifted. */
+@property --peel {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.peel {
+  --peel: clamp(1.4rem, 2.6vw, 2.25rem);
+  position: relative;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--peel)),
+    calc(100% - var(--peel)) 100%,
+    0 100%
+  );
+  transition: --peel 0.3s ease-out;
+}
+.peel::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--peel);
+  height: var(--peel);
+  border-top-left-radius: 0.5rem;
+  background: linear-gradient(135deg, #fff 5%, #dfe5ea 32%, #aab5bf 50%);
+  box-shadow: -2px -2px 5px rgb(0 0 0 / 0.22);
+}
+.peel-hover {
+  --peel: 0px;
+}
+:is(a, li):hover > .peel-hover,
+:is(a, li):hover > * > .peel-hover,
+a:hover .peel:not(.peel-hover) {
+  --peel: 2.5rem;
+}

@@ -18,9 +18,6 @@ const SLIDES = RANGE.flatMap((group, groupIndex) =>
 // Lines the track up with the page content, while signs run off the right edge.
 const GUTTER = "max(1.25rem, calc(50% - 38rem))";
 
-const SIGN =
-  "sign-shadow h-auto w-full transition-transform duration-300 motion-safe:hover:-translate-y-1.5 motion-safe:hover:-rotate-1";
-
 function Arrow({ flip = false }: { flip?: boolean }) {
   return (
     <svg
@@ -100,7 +97,7 @@ export default function Showcase() {
       className={`overflow-hidden text-ink transition-colors duration-500 ${RANGE[active].tint}`}
     >
       <header className="mx-auto flex max-w-[80rem] items-center justify-between px-5 py-4 lg:px-8">
-        <span className="display py-2 text-[1.6rem] sm:text-3xl">
+        <span className="display -rotate-2 rounded-xl border-[3px] border-white bg-ink px-3 pb-2 pt-1.5 text-2xl text-white shadow-[0_2px_8px_rgb(15_34_56/0.35)] sm:text-[1.7rem]">
           Stickerology
         </span>
         <nav
@@ -201,16 +198,20 @@ export default function Showcase() {
               style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
               className="stick w-[62vw] max-w-[17rem] shrink-0 snap-start sm:w-[17rem]"
             >
-              <Image
-                src={`/signs/${sign.file}.webp`}
-                alt={sign.alt}
-                width={720}
-                height={979}
-                sizes="272px"
-                loading={i < 6 ? "eager" : "lazy"}
-                draggable={false}
-                className={SIGN}
-              />
+              <div className="sign-shadow transition-transform duration-300 motion-safe:hover:-translate-y-1.5">
+                <div className="peel peel-hover">
+                  <Image
+                    src={`/signs/${sign.file}.webp`}
+                    alt={sign.alt}
+                    width={720}
+                    height={979}
+                    sizes="272px"
+                    loading={i < 6 ? "eager" : "lazy"}
+                    draggable={false}
+                    className="h-auto w-full"
+                  />
+                </div>
+              </div>
             </li>
           ))}
         </ul>

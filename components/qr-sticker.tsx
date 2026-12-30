@@ -12,18 +12,12 @@ export const QR_STYLES = [
 
 export type QrStyle = (typeof QR_STYLES)[number]["id"];
 
-const EDGE: Record<QrStyle, string> = {
-  plain: "#fff",
-  border: "#0a5cab",
-  wording: "#0a7a3c",
-};
-
 // White area behind the code, as [x, y, size]. The margin left around the
 // code inside it is what lets phones pick it out, so keep it generous.
 const WHITE: Record<QrStyle, [number, number, number]> = {
   plain: [0, 0, 200],
-  border: [11, 11, 178],
-  wording: [24, 13, 152],
+  border: [18, 18, 164],
+  wording: [28, 16, 144],
 };
 
 /** Phones only open a scanned address that starts with https:// or similar. */
@@ -34,13 +28,16 @@ function fullAddress(link: string) {
 
 export default function QrSticker({
   style,
-  link,
+  link = "",
   wording = "",
+  colour = "#111",
   ...svgProps
 }: {
   style: QrStyle;
-  link: string;
+  link?: string;
   wording?: string;
+  /** Colour of the border. */
+  colour?: string;
   className?: string;
   x?: number;
   y?: number;
@@ -66,7 +63,10 @@ export default function QrSticker({
       aria-label={`QR code sticker${text ? `: ${text}` : ""}`}
       {...svgProps}
     >
-      <rect width={200} height={200} rx={11} fill={EDGE[style]} />
+      <rect width={200} height={200} rx={11} fill="#fff" />
+      {style !== "plain" && (
+        <rect x={6} y={6} width={188} height={188} rx={8} fill={colour} />
+      )}
       <rect
         x={x}
         y={y}
@@ -87,12 +87,12 @@ export default function QrSticker({
       {text && (
         <text
           x={100}
-          y={182}
+          y={177}
           dominantBaseline="central"
           textAnchor="middle"
           fontFamily="Arial, Helvetica, sans-serif"
           fontWeight={700}
-          fontSize={Math.min(19, 180 / widthOf(text))}
+          fontSize={Math.min(19, 172 / widthOf(text))}
           fill="#fff"
         >
           {text}

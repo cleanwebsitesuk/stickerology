@@ -61,16 +61,34 @@ function layout(heading: string, message: string) {
   }
 }
 
-function OpeningHours({ name, hours }: { name: string; hours: string[] }) {
-  const timeSize = Math.min(13, ...hours.map((h) => 92 / widthOf(h || " ")));
-  const nameSize = Math.min(27, WIDTH / widthOf(name || " "));
+function OpeningHours({
+  name,
+  hours,
+  colour,
+}: {
+  name: string;
+  hours: string[];
+  colour: string;
+}) {
+  const timeSize = Math.min(13, ...hours.map((h) => 86 / widthOf(h || " ")));
+  const nameSize = Math.min(27, 160 / widthOf(name || " "));
   return (
     <>
-      <rect width={200} height={272} rx={9} fill="#0f2238" />
+      <rect width={200} height={272} rx={9} fill="#fff" />
+      <rect
+        x={7}
+        y={7}
+        width={186}
+        height={250}
+        rx={6}
+        fill="none"
+        stroke={colour}
+        strokeWidth={4}
+      />
       <text x={100} y={58} textAnchor="middle" fontSize={nameSize}>
         {name}
       </text>
-      <path d="M16 80h168" stroke="#fff" strokeWidth={2} />
+      <path d="M20 80h160" stroke={colour} strokeWidth={2.5} />
       <text x={100} y={112} textAnchor="middle" fontSize={19}>
         Opening hours
       </text>
@@ -79,10 +97,10 @@ function OpeningHours({ name, hours }: { name: string; hours: string[] }) {
         const y = 152 + i * 36;
         return (
           <g key={day}>
-            <text x={16} y={y} fontSize={13}>
+            <text x={20} y={y} fontSize={13}>
               {day}
             </text>
-            <text x={184} y={y} textAnchor="end" fontSize={timeSize}>
+            <text x={180} y={y} textAnchor="end" fontSize={timeSize}>
               {time}
             </text>
           </g>
@@ -140,6 +158,8 @@ type SignProps = {
   message?: string;
   /** Opening times, in the order of DAYS. */
   hours?: string[];
+  /** Text colour of an opening hours sticker. */
+  colour?: string;
 };
 
 export default function SignSvg({
@@ -147,6 +167,7 @@ export default function SignSvg({
   heading,
   message = "",
   hours = EXAMPLE_HOURS,
+  colour = "#111",
   ...svgProps
 }: SignProps & {
   className?: string;
@@ -174,8 +195,8 @@ export default function SignSvg({
       {...svgProps}
     >
       {type === "hours" ? (
-        <g fontFamily={font.fontFamily} fontWeight={700} fill="#fff">
-          <OpeningHours name={heading.trim()} hours={hours} />
+        <g fontFamily={font.fontFamily} fontWeight={700} fill={colour}>
+          <OpeningHours name={heading.trim()} hours={hours} colour={colour} />
         </g>
       ) : (
         <>
@@ -203,13 +224,7 @@ export default function SignSvg({
           ))}
         </>
       )}
-      <text
-        {...font}
-        x={100}
-        y={267}
-        fontSize={5.5}
-        fill={type === "hours" ? "#fff" : "#121416"}
-      >
+      <text {...font} x={100} y={267} fontSize={5.5} fill="#121416">
         www.stickerology.com
       </text>
     </svg>

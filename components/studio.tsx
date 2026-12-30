@@ -25,7 +25,7 @@ const TYPES: Record<
 > = {
   hours: {
     label: "Opening hours",
-    colour: "bg-ink",
+    colour: "bg-[#111]",
     fields: [
       { label: "Shop name", example: "Your shop name", max: 30 },
       ...DAYS.map((label, i) => ({
@@ -37,7 +37,7 @@ const TYPES: Record<
   },
   qr: {
     label: "QR code",
-    colour: "bg-ink",
+    colour: "bg-[#111]",
     fields: [
       { label: "Link to open", example: "www.yourshop.co.uk", max: 200 },
       { label: "Wording", example: "Scan for our menu", max: 30 },
@@ -67,14 +67,13 @@ const TYPES: Record<
 
 const TYPE_IDS = Object.keys(TYPES) as StickerType[];
 
-const QR_EXAMPLES: Record<QrStyle, { link: string; wording?: string }> = {
-  plain: { link: "https://www.stickerology.com/#design" },
-  border: { link: "https://www.stickerology.com/#sizes" },
-  wording: {
-    link: "https://www.stickerology.com/#contact",
-    wording: "Scan to book online",
-  },
-};
+// Colours offered in the preview. We can print any other colour too.
+const COLOURS = [
+  { id: "Black", colour: "bg-[#111]", hex: "#111" },
+  { id: "Blue", colour: "bg-blue", hex: "#0a5cab" },
+  { id: "Red", colour: "bg-red", hex: "#c21f30" },
+  { id: "Green", colour: "bg-green", hex: "#0a7a3c" },
+];
 
 const INPUT =
   "mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-lg font-normal text-ink outline-none placeholder:text-[#6b7680] focus:border-ink";
@@ -129,6 +128,7 @@ export default function Studio() {
     {},
   );
   const [qrStyle, setQrStyle] = useState<QrStyle>("wording");
+  const [colour, setColour] = useState("Black");
   const [fitting, setFitting] = useState(FITTINGS[0]);
 
   const { label, fields } = TYPES[type];
@@ -138,6 +138,9 @@ export default function Studio() {
   const shown = started ? entries : fields.map((f) => f.example);
   const isUsed = (i: number) =>
     type !== "qr" || i === 0 || qrStyle === "wording";
+
+  const hasColour = type === "hours" || (type === "qr" && qrStyle !== "plain");
+  const { hex } = COLOURS.find((c) => c.id === colour)!;
 
   function edit(index: number, value: string) {
     setTyped({
@@ -154,6 +157,7 @@ export default function Studio() {
       (f, i) =>
         isUsed(i) && entries[i].trim() && `${f.label}: ${entries[i].trim()}`,
     ),
+    hasColour && `Colour: ${colour}`,
     `Where: ${fitting}`,
   ]
     .filter(Boolean)
@@ -212,6 +216,14 @@ export default function Studio() {
                   ),
               )}
             </div>
+            {hasColour && (
+              <Choices
+                label="Colour"
+                options={COLOURS.map((c) => ({ ...c, label: c.id }))}
+                value={colour}
+                onChange={setColour}
+              />
+            )}
             <Choices
               label="Where will it go?"
               options={FITTINGS.map((id) => ({ id, label: id }))}
@@ -230,6 +242,7 @@ export default function Studio() {
                 style={qrStyle}
                 link={entries[0]}
                 wording={shown[1]}
+                colour={hex}
                 className="sign-shadow w-full max-w-[19rem]"
               />
             ) : (
@@ -238,13 +251,14 @@ export default function Studio() {
                 heading={shown[0]}
                 message={type === "hours" ? "" : shown[1]}
                 hours={type === "hours" ? shown.slice(1) : undefined}
+                colour={hex}
                 className="sign-shadow w-full max-w-[19rem]"
               />
             )}
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
             <p className="max-w-xs leading-snug">
-              We can add your logo, colours and symbols.
+              Made in any colour, with your logo if you like.
             </p>
             <a
               href={whatsappLink(enquiry)}
@@ -282,11 +296,15 @@ export default function Studio() {
                   }}
                   className="group block text-center"
                 >
-                  <QrSticker
-                    style={s.id}
-                    {...QR_EXAMPLES[s.id]}
-                    className="w-full transition-transform duration-300 motion-safe:group-hover:-translate-y-1.5"
-                  />
+                  <span className="sign-shadow block transition-transform duration-300 motion-safe:group-hover:-translate-y-1.5">
+                    <span className="peel peel-hover block">
+                      <QrSticker
+                        style={s.id}
+                        wording="Scan to visit us"
+                        className="w-full"
+                      />
+                    </span>
+                  </span>
                   <span className="mt-4 block text-lg font-bold underline-offset-4 group-hover:underline sm:text-xl">
                     {s.label}
                   </span>

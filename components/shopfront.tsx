@@ -120,7 +120,6 @@ export default function Shopfront() {
         ))}
         <QrSticker
           style="wording"
-          link="https://www.stickerology.com/#windows"
           wording="Scan for our menu"
           x={752}
           y={TOP + HEIGHT + 26}
