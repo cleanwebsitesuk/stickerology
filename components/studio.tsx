@@ -254,7 +254,7 @@ export default function Studio() {
                           placeholder={f.example}
                           value={entries[i]}
                           onChange={(e) => edit(i, e.target.value)}
-                          className={`${INPUT} ${type === "hours" ? "lg:px-2.5 xl:px-4" : ""}`}
+                          className={`${INPUT} ${type === "hours" ? "lg:px-2.5 lg:text-base xl:px-4 xl:text-lg" : ""}`}
                         />
                       </label>
                     ),
